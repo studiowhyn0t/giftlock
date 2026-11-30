@@ -33,7 +33,7 @@ header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:cen
 main{max-width:460px;margin:0 auto;padding:0 20px;text-align:center}
 .screen{height:calc(100svh - 56px);display:flex;flex-direction:column;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .screen>*{flex:none}
-.sw{flex:0 1 auto!important;height:min(84vw,48svh,380px);min-height:110px;position:relative;container-type:size;margin:4px 0 0}
+.sw{flex:0 1 auto!important;height:min(80vw,44svh,360px);min-height:110px;position:relative;container-type:size;margin:0}
 .sw>.stage{position:absolute;inset:0;margin:auto;width:min(100cqw,100cqh,360px);height:min(100cqw,100cqh,360px)}
 .sw>.shot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.shot img{max-width:100%;max-height:100%;object-fit:contain;min-width:0;min-height:0;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
 h1{font-size:clamp(28px,7.5vw,38px);line-height:1.1;letter-spacing:-.05em;font-weight:780;margin:16px 0 6px;text-wrap:balance}
@@ -48,17 +48,18 @@ h1{font-size:clamp(28px,7.5vw,38px);line-height:1.1;letter-spacing:-.05em;font-w
 .fade{animation:fade .4s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 /* landing */
-.tags{display:flex;gap:8px;justify-content:center;margin:18px 0 0}
+.tags{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
 .tags button{height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:650;background:var(--soft);transition:background .2s,color .2s}
 .tags button.on{background:var(--fg);color:var(--inv)}
-.cue{margin-top:2px;min-height:44px;font-size:15px;font-weight:600;letter-spacing:-.02em;display:flex;flex-direction:column;justify-content:center}
+.cue{margin-top:0;height:58px;font-size:15px;font-weight:600;letter-spacing:-.02em;display:flex;flex-direction:column;justify-content:flex-start;padding:0 8px}
+#dx{height:52px;margin-bottom:20px}
 .cue small{font-size:12px;font-weight:500;color:var(--mute)}
-.gcard{position:absolute;left:50%;top:8%;width:28%;transform:translate(-50%,40%) scale(.5);opacity:0;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s;filter:drop-shadow(0 10px 20px rgba(0,0,0,.18));pointer-events:none}
-.gcard.tw{top:6%;width:26%}
+.gcard{position:absolute;left:50%;top:3%;width:32%;transform:translate(-50%,40%) scale(.5);opacity:0;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s;filter:drop-shadow(0 10px 20px rgba(0,0,0,.18));pointer-events:none}
+.gcard.tw{top:0;width:30%}
 .gcard.show{transform:translate(-50%,0) scale(1);opacity:1}
 .gcard svg,.paper svg{display:block;width:100%;height:auto}
 .cue b{font-weight:650;font-size:15px;line-height:1.45;word-break:keep-all}
-.demoIn{width:min(340px,100%);margin:0 auto 8px;height:44px;border:0;border-radius:999px;background:var(--soft);text-align:center;font-size:16px;outline:none}
+.demoIn{width:min(340px,100%);margin:0 auto;text-align:left!important;padding:0 18px!important;height:44px;border:0;border-radius:999px;background:var(--soft);text-align:center;font-size:16px;outline:none}
 /* compose */
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .chips button{height:40px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s}
@@ -71,8 +72,9 @@ h1{font-size:clamp(28px,7.5vw,38px);line-height:1.1;letter-spacing:-.05em;font-w
 textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68px}
 .time:focus,.field:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .stack>*+*{margin-top:8px}
+.thumb{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;margin:6px 0 12px}.thumb img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .minis{display:flex;justify-content:center;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.minis button{min-height:40px}.minis i{font-style:normal}
-.plus{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:var(--fg);color:var(--inv);font-size:26px;font-weight:300;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none}
+.plus{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:var(--fg);color:var(--inv);font-size:26px;font-weight:300;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none}
 .err{color:var(--red);font-size:13px;margin:0}.err:empty{display:none}
 .link{display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:4px 4px 4px 18px;font-size:13px;margin-top:10px}
 .link input{flex:1;border:0;background:none;outline:none;color:var(--mute);height:40px;font-size:13px}
@@ -103,7 +105,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 #shackle{transition:transform .3s}.unlocked #shackle{transform:translateY(-8px)}
 .open #lock{transform:translate(160px,330px) rotate(30deg);opacity:0}
 .press{transform:scale(.975);transition:transform .08s}
-.paper{position:absolute;left:32%;width:36%;bottom:51%;height:6%;background:#fff;color:#111;border-radius:3px 3px 0 0;padding:7px 8px;font-size:clamp(9px,2.6vw,12px);line-height:1.35;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:height .3s;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 -8px 20px rgba(0,0,0,.06);word-break:break-all}
+.paper{position:absolute;left:32%;width:36%;bottom:54%;height:6%;background:#fff;color:#111;border-radius:3px 3px 0 0;padding:7px 8px;font-size:clamp(9px,2.6vw,12px);line-height:1.35;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:height .3s;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 -8px 20px rgba(0,0,0,.06);word-break:break-all}
 .paper img{width:100%;border-radius:2px;margin-bottom:6px}
 .paper .gc{height:44px;border-radius:4px;margin-bottom:6px;background:linear-gradient(135deg,#E5322B 0 62%,#FFC700 62% 72%,#E5322B 72%)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -133,7 +135,7 @@ const T={
 ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미션 뒤에 잠가 보내요.",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
  early:"얼리버드",tap:"n번 탭",type:"깜지",
  dEarly:"아침 5시–9시에만 열려요",dEarlyDo:"상자를 눌러 깨워 보세요",dEarlyNo:"아직 아침이 아니라 안 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
- put:"선물을 넣어 주세요",pickLock:"잠금 방식을 골라요",putSub:"상자를 눌러 기프티콘 이미지를 골라요",how:"잠금 방식",
+ put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",putSub:"상자를 눌러 기프티콘을 넣어요",how:"잠금 방식",
  descEarly:"정한 시간에만 열려요",descTap:"자물쇠를 정한 횟수만큼 두드려야 열려요",descType:"정한 문장을 손으로 쳐야 열려요",
  local:"받는 사람 현지 시간",times:"{n}번",est:"약 {v}",sec:"{n}초",min:"{n}분",
  defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",from:"보내는 사람",msg:"한마디",
@@ -148,7 +150,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
 en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a mission.",try:"Tap a mission to try it",start:"Get started",
  early:"Early bird",tap:"Tap ×N",type:"Copy out",
  dEarly:"Opens only 5–9 AM",dEarlyDo:"Tap the box to wake the bird",dEarlyNo:"It's not morning, so it stays shut",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
- put:"Add your gift",pickLock:"Pick a lock",putSub:"Tap the box to choose a gift image",how:"Lock",
+ put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",putSub:"Tap the box to add your gift card",how:"Lock",
  descEarly:"Opens only at set hours",descTap:"Opens after a set number of taps",descType:"Opens after typing a sentence by hand",
  local:"Recipient's local time",times:"{n}",est:"~{v}",sec:"{n}s",min:"{n} min",
  defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",from:"From",msg:"Message",
@@ -178,7 +180,7 @@ const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="5" fill=
 const bow=`<path d="M150 119 C140 101 117 93 113 105 C110 115 129 121 150 119Z" fill="${K1}"/><path d="M150 119 C160 101 183 93 187 105 C190 115 171 121 150 119Z" fill="${K1}"/><rect x="144" y="112" width="12" height="9" rx="3" fill="${K1}"/>`;
 function box({extra="",before="",img=null,cls=""}={}){
   const card=img?`<g id="card"><rect x="116" y="64" width="68" height="90" rx="5" fill="#fff"/><image href="${img}" x="119" y="67" width="62" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#cC3)"/></g>`:"";
-  return `<svg viewBox="0 0 300 300" class="${cls}" aria-hidden="true"><defs><clipPath id="cC3"><rect x="119" y="67" width="62" height="84" rx="3"/></clipPath></defs>
+  return `<svg viewBox="20 22 260 260" class="${cls}" aria-hidden="true"><defs><clipPath id="cC3"><rect x="119" y="67" width="62" height="84" rx="3"/></clipPath></defs>
   <circle id="glow" cx="150" cy="160" r="130" fill="url(#gG)"/>${before}${shadow(150,250,70)}${card}
   <rect x="92" y="144" width="116" height="102" fill="${R1}"/>
   <rect x="144" y="144" width="12" height="102" fill="${K1}"/>
@@ -196,10 +198,17 @@ const keyhole=`<g transform="translate(150,196)"><circle cy="-4" r="4.2" fill="$
 const lock=n=>{const L=String(n).length;return `<g id="lock"><path id="shackle" d="M-11 0 V-9 a11 11 0 0 1 22 0 V0" fill="none" stroke="${Y1}" stroke-width="5"/>
   <rect x="-21" y="-2" width="42" height="36" rx="6" fill="${Y1}"/>
   <text id="lockN" y="${L>3?21:23}" text-anchor="middle" font-size="${L>4?10.5:L>3?12.5:16}" font-weight="800" font-family="Pretendard Variable,sans-serif" fill="${K1}">${esc(n)}</text></g>`};
-function typeArt(){const keys=[[204,6],[220,6],[236,5]].map(([y,c])=>Array.from({length:c},(_,i)=>`<rect x="${150+(i-(c-1)/2)*18-5}" y="${y-5}" width="10" height="10" rx="2" fill="${Y1}"/>`).join("")).join("");
-  return `<svg viewBox="0 0 300 300" aria-hidden="true">${shadow(150,256,80)}<rect x="78" y="160" width="144" height="92" rx="8" style="fill:var(--tw)"/>
-  ${keys}<rect x="122" y="244" width="56" height="4" rx="2" fill="${Y1}"/>
-  <rect x="68" y="144" width="164" height="16" rx="8" fill="${R1}"/></svg><div class="paper" id="paper"></div>`}
+function typeArt(){
+  const row=(y,c,x0)=>Array.from({length:c},(_,i)=>`<circle cx="${x0+i*17}" cy="${y}" r="6.2" fill="${Y1}"/>`).join("");
+  return `<svg viewBox="20 22 260 260" aria-hidden="true">${shadow(150,256,86)}
+  <path d="M44 128 H56 L72 140" fill="none" stroke="var(--art)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M90 156 H210 Q222 156 226 167 L244 234 Q247 248 233 248 H67 Q53 248 56 234 L74 167 Q78 156 90 156Z" style="fill:var(--tw)"/>
+  <path d="M124 168 A26 13 0 0 0 176 168Z" fill="${R1}"/>
+  ${row(190,8,90.5)}${row(207,7,99)}${row(224,6,107.5)}
+  <rect x="112" y="236" width="76" height="6" rx="3" fill="${Y1}"/>
+  <rect x="72" y="134" width="156" height="18" rx="9" fill="${R1}"/>
+  <circle cx="66" cy="143" r="9" style="fill:var(--tw)"/><circle cx="234" cy="143" r="9" style="fill:var(--tw)"/>
+  <rect x="74" y="248" width="14" height="5" rx="2" style="fill:var(--tw)"/><rect x="212" y="248" width="14" height="5" rx="2" style="fill:var(--tw)"/></svg><div class="paper" id="paper"></div>`}
 function scene(type,{n=0,img=null,cls=""}={}){
   if(type==="early")return box({extra:keyhole+bird,before:sky,img,cls});
   if(type==="tap")return box({extra:lock(n),img,cls});
@@ -273,7 +282,7 @@ function runDemo(k){
 /* ---------- compose (progressive) ---------- */
 const S={img:null,type:null,start:300,end:540,n:1000,text:"",textTouched:false,note:false,from:"",msg:"",id:null};
 let preview=null;
-function art(type,cls){if(type==="type"){return typeArt()}return scene(type||"none",{n:S.n,img:S.img,cls:cls??(S.img?"ajar":"")})}
+function art(type){return type==="type"?typeArt():scene(type||"none",{n:S.n,cls:"sealed"})}
 function drawStage(){const st=$("#cs");if(!st)return;st.innerHTML=art(S.type)+(S.img?"":'<div class="plus">+</div>');if(S.type==="type")setPaper(st,S.text.slice(0,26),.32)}
 function settings(){
   if(S.type==="early")return `<div class="trow"><input class="time" type="time" id="tS" value="${hm(S.start)}" aria-label="start"><span class="mute">–</span><input class="time" type="time" id="tE" value="${hm(S.end)}" aria-label="end"></div><p class="cap">${t("local")}</p>`;
@@ -287,14 +296,14 @@ function compose(){
   const desc={early:"descEarly",tap:"descTap",type:"descType"};
   V().innerHTML=`<section class="screen"><h1 class="fade">${t("put")}</h1>
     <div class="sw"><div class="stage" id="cs" role="button" tabindex="0" style="cursor:pointer"></div></div>
-    ${S.img?`<div class="fade"><div class="chips" id="seg">${MS.map(k=>`<button data-k="${k}" class="${S.type===k?"on":""}">${t(k)}</button>`).join("")}</div>
+    ${S.img?`<div class="fade"><button class="thumb" id="chg"><img src="${S.img}" alt="">${t("change")}</button><div class="chips" id="seg">${MS.map(k=>`<button data-k="${k}" class="${S.type===k?"on":""}">${t(k)}</button>`).join("")}</div>
       ${S.type?`<div class="fade"><p class="desc">${t(desc[S.type])}</p>${settings()}
         ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}
         <button class="btn" id="lk" style="margin-top:12px">${t("lock")}</button>
         <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div><p class="err" id="err"></p></div>`:`<p class="sub" style="margin:10px 0 6px">${t("pickLock")}</p>`}</div>`
       :`<p class="sub" style="margin-bottom:12px">${t("putSub")}</p>`}</section>`;
   drawStage();
-  const st=$("#cs");st.onclick=()=>$("#file").click();st.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
+  const st=$("#cs");st.onclick=()=>{if(!S.img)$("#file").click()};st.style.cursor=S.img?"default":"pointer";const cg=$("#chg");if(cg)cg.onclick=()=>$("#file").click();st.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
   $$("#seg button").forEach(b=>b.onclick=()=>{S.type=b.dataset.k;compose();setTimeout(()=>$("#lk")&&$("#lk").scrollIntoView({behavior:"smooth",block:"end"}),60)});
   $$("[data-v]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.v;compose()});
   const tx=$("#tx");if(tx)tx.oninput=e=>{S.text=e.target.value;S.textTouched=true;setPaper($("#cs"),S.text.slice(0,26),.32)};
@@ -324,7 +333,7 @@ async function lockIt(){
 }
 function resultView(){
   const url=location.origin+"/g/"+S.id,info=S.type==="tap"?` · ${t("times",{n:S.n.toLocaleString()})}`:S.type==="early"?` · ${hm(S.start)}–${hm(S.end)}`:"";
-  V().innerHTML=`<section class="screen fade"><div class="sw"><div class="stage">${art(S.type,"sealed")}</div></div>
+  V().innerHTML=`<section class="screen fade"><div class="sw" style="margin-top:12px"><div class="stage">${art(S.type)}</div></div>
     <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p>
     <div style="margin-top:auto;padding-top:18px"><button class="btn" id="sh">${t("send")}</button>
     <div class="link"><input id="ln" readonly value="${esc(url)}" aria-label="link"><button id="cp">${t("copy")}</button></div>
