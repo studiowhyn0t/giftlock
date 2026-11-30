@@ -28,11 +28,12 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg)}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.04em;min-height:44px}
-header{gap:14px}.brand{margin-right:auto}
+header{gap:14px}
 .hr{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600}
 .hr button{min-height:44px;color:var(--mute)}.hr button.on{color:var(--fg)}
-.cr{display:none;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;min-height:44px;align-items:center}
-.home .brand{display:none}.home .lg{order:-1}.home .cr{display:flex;margin-left:auto}
+.cr{display:flex;margin-left:auto;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;min-height:44px;align-items:center;white-space:nowrap}
+.lg{display:none!important}#mk{order:1;margin-left:auto}.cr{order:2}#mk:not(.hide)~.cr{margin-left:0}
+.home .brand{display:none}.home .lg{display:flex!important}
 main{max-width:460px;margin:0 auto;padding:0 20px;text-align:center}
 .screen{height:calc(100svh - 56px);display:flex;flex-direction:column;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .screen>*{flex:none}
@@ -137,7 +138,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
   <clipPath id="cTop" clipPathUnits="userSpaceOnUse"><rect x="0" y="-60" width="300" height="212"/></clipPath>
   <clipPath id="cC"><rect x="-38" y="-48" width="76" height="96" rx="5"/></clipPath>
 </defs></svg>
-<header id="hd"><button class="brand" id="brand"></button><button id="mk" class="hide hr" style="font-size:13px;font-weight:600;color:var(--mute);min-height:44px"></button><div class="hr lg"><button data-l="ko">KR</button><button data-l="en">EN</button></div><a class="cr" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">© Studio.WhyNot</a></header>
+<header id="hd"><button class="brand" id="brand"></button><button id="mk" class="hide hr" style="font-size:13px;font-weight:600;color:var(--mute);min-height:44px"></button><div class="hr lg"><button data-l="ko">KR</button><button data-l="en">EN</button></div><a class="cr" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">© Studio WhyNot</a></header>
 <main id="view"></main>
 <input type="file" id="file" accept="image/*" class="hide">
 <div id="toast" role="status"></div>
@@ -148,7 +149,7 @@ const ADS={client:"",slot:""};
 if(ADS.client){const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS.client;document.head.appendChild(sc)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T={
-ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미션 뒤에 잠가 보내요.",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
+ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열리는 기프티콘을 보내요",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
  early:"얼리버드",tap:"n번 탭",type:"깜지",
  dEarly:"아침 6시 전에만 열려요",dEarlyDo:"시간은 보내는 사람이 바꿀 수 있어요",dEarlyNo:"아침 6시 전에만 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
  put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",add:"선물 넣기",needImg:"기프티콘을 먼저 넣어 주세요",how:"잠금 방식",
@@ -163,7 +164,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
  yLine:"그대로 따라 치세요. 붙여넣기 금지.",yPh:"여기에 입력",noPaste:"붙여넣기 금지",
  unlocked:"열렸어요.",save:"이미지 저장",hold:"길게 눌러 저장",ext:"브라우저로 열기",skip:"미리보기 · 건너뛰기",
  asleep:"아직 시간이 아니에요",count:"아직 덜 두드렸어요",text:"문장이 달라요",shareText:"그냥은 못 줘. 미션을 깨면 열려요."},
-en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a mission.",try:"Tap a mission to try it",start:"Get started",
+en:{brand:"Not so fast",h1:"Not so fast.",lede:"Send a gift card that only opens after a mission",try:"Tap a mission to try it",start:"Get started",
  early:"Early bird",tap:"Tap ×N",type:"Copy out",
  dEarly:"Opens only before 6 AM",dEarlyDo:"The sender can change the time",dEarlyNo:"Opens only before 6 AM",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
  put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",add:"Add gift",needImg:"Add your gift card first",how:"Lock",
