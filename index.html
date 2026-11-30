@@ -88,7 +88,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .tyIn{text-align:left;margin-top:8px}.prog{height:3px;border-radius:2px;background:var(--soft);margin:10px auto 0;width:120px;overflow:hidden}.prog i{display:block;height:100%;background:var(--fg);transition:width .3s}
 #tx{height:96px;overflow-y:auto}
 .adw{margin:14px 0 0;min-height:0}.adw ins{display:block;width:100%;height:100px}.adw:has(ins[data-ad-status="unfilled"]){display:none}
-.cset{padding-top:6px;padding-bottom:14px}
+.cset{padding-top:6px;height:130px}.cset.open{height:auto;padding-bottom:12px}
 .cset textarea{word-break:keep-all}
 .err{color:var(--red);font-size:13px;margin:0}.err:empty{display:none}
 .link{display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:4px 4px 4px 18px;font-size:13px;margin-top:10px}
@@ -324,9 +324,8 @@ function compose(){
   V().innerHTML=`<section class="screen"><h1>${t("put")}</h1><p class="sub" id="cd">${t(desc[S.type])}</p>
     <div class="tags" id="seg">${MS.map(k=>`<button data-k="${k}" class="${S.type===k?"on":""}">${t(k)}</button>`).join("")}</div>
     <div class="sw"><div class="stage" id="cs"></div></div>
-    <div class="cset">${settings()}
-      ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}</div>
-    <p class="err" id="err" style="margin-top:8px"></p>
+    <div class="cset${S.note?" open":""}">${settings()}
+      ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}<p class="err" id="err" style="margin-top:6px"></p></div>
     <button class="btn" id="lk" style="margin-top:auto">${t("lock")}</button>
     <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div>${FOOT}</section>`;
   drawStage();
