@@ -1,5 +1,5 @@
 import { put } from "@vercel/blob";
-import { rand, send, body, norm, metaPath, NEW_ID_LEN } from "./_lib.js";
+import { rand, send, body, norm, metaPath, NEW_ID_LEN, bumpCount } from "./_lib.js";
 
 const TYPES = ["early", "tap", "type"];
 
@@ -35,6 +35,7 @@ export default async function handler(req, res) {
     await put(metaPath(id), JSON.stringify(meta), {
       access: "public", contentType: "application/json", addRandomSuffix: false,
     });
+    try { await bumpCount(); } catch (e) { console.error(e); }
     return send(res, 200, { id });
   } catch (e) {
     console.error(e);

@@ -81,7 +81,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .time:focus,.field:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .stack>*+*{margin-top:8px}
 .thumb{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;margin:6px 0 12px}.thumb img{width:28px;height:28px;border-radius:50%;object-fit:cover}
-.minis{display:flex;justify-content:center;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.minis button{min-height:40px}.minis i{font-style:normal}
+.minis{display:flex;justify-content:center;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.minis button{min-height:40px}.minis i{font-style:normal}#cnt{min-height:40px}
 .addg{position:absolute;left:72%;top:66%;transform:translate(-30%,-50%);z-index:2;height:38px;padding:0 14px 0 6px;border-radius:999px;background:var(--bg);color:var(--fg);font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px;white-space:nowrap;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.10)}
 .addg i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:18px;font-weight:500;line-height:1}
 .addg img{width:26px;height:26px;border-radius:50%;object-fit:cover}
@@ -139,7 +139,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
   <clipPath id="cTop" clipPathUnits="userSpaceOnUse"><rect x="0" y="-60" width="300" height="212"/></clipPath>
   <clipPath id="cC"><rect x="-38" y="-48" width="76" height="96" rx="5"/></clipPath>
 </defs></svg>
-<header id="hd"><button class="brand" id="brand"></button><button id="mk" class="hide hr" style="font-size:13px;font-weight:600;color:var(--mute);min-height:44px"></button><div class="hr lg"><button data-l="ko">KR</button><button data-l="en">EN</button></div></header>
+<header id="hd"><button class="brand" id="brand"></button><button id="mk" class="hide hr" style="font-size:13px;font-weight:600;color:var(--mute);min-height:44px"></button><div class="hr lg"><button id="lgb"></button></div></header>
 <main id="view"></main>
 <input type="file" id="file" accept="image/*" class="hide">
 <div id="toast" role="status"></div>
@@ -151,7 +151,7 @@ if(ADS.client){const sc=document.createElement("script");sc.async=true;sc.crossO
 const FOOT=`<a class="foot" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">© Studio WhyNot</a>`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T={
-ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열리는 기프티콘을 보내요",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
+ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열리는 기프티콘을 보내요",try:"↑ 미션을 하나 골라 직접 열어보세요",sent:"지금까지 {n}명이 미션 선물을 보냈어요",quick:"기프티콘 이미지 한 장이면 바로 만들 수 있어요",start:"시작하기",
  early:"얼리버드",tap:"n번 탭",type:"깜지",
  dEarly:"아침 6시 전에만 열려요",dEarlyDo:"시간은 보내는 사람이 바꿀 수 있어요",dEarlyNo:"아침 6시 전에만 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
  put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",add:"선물 넣기",needImg:"기프티콘을 먼저 넣어 주세요",how:"잠금 방식",
@@ -166,7 +166,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열
  yLine:"그대로 따라 치세요. 붙여넣기 금지.",yPh:"여기에 입력",noPaste:"붙여넣기 금지",
  unlocked:"열렸어요.",save:"이미지 저장",hold:"길게 눌러 저장",ext:"브라우저로 열기",skip:"미리보기 · 건너뛰기",
  asleep:"아직 시간이 아니에요",count:"아직 덜 두드렸어요",text:"문장이 달라요",shareText:"그냥은 못 줘. 미션을 깨면 열려요."},
-en:{brand:"Not so fast",h1:"Not so fast.",lede:"Send a gift card that only opens after a mission",try:"Tap a mission to try it",start:"Get started",
+en:{brand:"Not so fast",h1:"Not so fast.",lede:"Send a gift card that only opens after a mission",try:"↑ Pick a mission and try opening it",sent:"{n} gift missions sent so far",quick:"All you need is one gift card image",start:"Get started",
  early:"Early bird",tap:"Tap ×N",type:"Copy out",
  dEarly:"Opens only before 6 AM",dEarlyDo:"The sender can change the time",dEarlyNo:"Opens only before 6 AM",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
  put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",add:"Add gift",needImg:"Add your gift card first",how:"Lock",
@@ -240,12 +240,14 @@ let timer=null;
 
 /* ---------- landing ---------- */
 let demo=null;
+let stat=0;
+fetch("/api/stats").then(r=>r.json()).then(j=>{stat=j.n||0;const c=$("#cnt span");if(c&&stat>=20)c.textContent=t("sent",{n:stat.toLocaleString()})}).catch(()=>{});
 function landing(){
   demo=null;
   V().innerHTML=`<section class="screen land fade"><h1>${t("h1")}</h1><p class="sub">${t("lede")}</p>
     <div class="tags">${MS.map(k=>`<button data-d="${k}">${t(k)}</button>`).join("")}</div>
     <div class="sw"><div class="stage" id="ls"></div></div><div class="cue" id="cue"></div><div id="dx"></div>
-    <button class="btn" id="go" style="margin-top:auto">${t("start")}</button>${FOOT}</section>`;
+    <button class="btn" id="go" style="margin-top:auto">${t("start")}</button><div class="minis" id="cnt"><span>${stat>=20?t("sent",{n:stat.toLocaleString()}):t("quick")}</span></div>${FOOT}</section>`;
   $$("[data-d]").forEach(b=>b.onclick=()=>runDemo(demo===b.dataset.d?null:b.dataset.d));
   $("#go").onclick=()=>{S.type=demo||S.type||"tap";go("/new")};
   runDemo(null);
@@ -271,7 +273,7 @@ function runDemo(k){
   $$("[data-d]").forEach(b=>b.classList.toggle("on",b.dataset.d===k));
   const st=$("#ls");st.onpointerdown=null;st.onclick=null;st.style.cursor="";$("#dx").innerHTML="";
   const done=()=>cue(t("opened"),t("openedSub"));
-  if(!k){st.innerHTML=scene("tap",{n:"?",cls:"sealed"});cue(t("try"));return}
+  if(!k){st.innerHTML=scene("tap",{n:"?",cls:"sealed"});cue(t("try"));st.style.cursor="pointer";st.onclick=()=>runDemo(MS[0]);return}
   if(k==="early"){
     const A=240,B=360,now=new Date(),m=now.getHours()*60+now.getMinutes(),awake=m>=A&&m<B;
     st.innerHTML=scene("early",{cls:"sealed"+(awake?"":" sleep")});st.style.cursor="pointer";
@@ -476,9 +478,9 @@ function route(){
 function applyLang(){
   document.documentElement.lang=lang;
   $("#brand").textContent=t("brand");$("#mk").textContent=t("make");document.title=t("brand")+" · Gift Locker";
-  $$("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  $("#lgb").textContent=lang==="ko"?"EN":"KR";
 }
-$$("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set("lang",lang);applyLang();if(G){if(!won)startRecv()}else route()});
+$("#lgb").onclick=(()=>{lang=lang==="ko"?"en":"ko";store.set("lang",lang);applyLang();if(G){if(!won)startRecv()}else route()});
 const fresh=()=>Object.assign(S,{img:null,type:null,id:null,note:false,from:"",msg:"",textTouched:false});
 $("#brand").onclick=()=>go("/");$("#mk").onclick=()=>{fresh();go("/new")};
 addEventListener("popstate",route);

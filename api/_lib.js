@@ -1,4 +1,4 @@
-import { head, list } from "@vercel/blob";
+import { head, list, put } from "@vercel/blob";
 import { randomBytes, createHmac } from "node:crypto";
 
 const ALPHA = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -67,3 +67,23 @@ export function localMinutes(req, fallbackTz) {
 }
 
 export const inWindow = (m, start, end) => (start < end ? m >= start && m < end : m >= start || m < end);
+
+// Running total of gifts created. Best effort: concurrent creates can drop an increment.
+const COUNT = "stats/count.json";
+export async function readCount() {
+  const base = storeBase();
+  let r = base ? await fetch(base + COUNT, { cache: "no-store" }) : null;
+  if (!r || !r.ok) {
+    try { r = await fetch((await head(COUNT)).url, { cache: "no-store" }); } catch { return 0; }
+  }
+  if (!r.ok) return 0;
+  const j = await r.json().catch(() => ({}));
+  return Number(j.n) || 0;
+}
+export async function bumpCount() {
+  const n = (await readCount()) + 1;
+  await put(COUNT, JSON.stringify({ n }), {
+    access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60,
+  });
+  return n;
+}
