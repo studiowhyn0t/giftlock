@@ -513,13 +513,14 @@ function cardData(){
   const chips=[];if(G.type!=="early"&&r.dur)chips.push(t("took",{v:fmtDur(r.dur)}));if(G.type==="early")chips.push(tm);if(G.from)chips.push("FROM "+G.from);
   return {big:G.type==="early"?tm:n,lines:t("c"+K).split("|"),ill:[t("p"+K+"1",v),t("p"+K+"2",v)],img:[t("g"+K+"1",v),t("g"+K+"2",v)],chips,host:location.host}}
 const SVGCSS=`<style>#lock{transform:translate(150px,186px)}#bird{transform:translate(214px,128px)}#lid{transform-origin:84px 146px;transform:translate(-6px,-20px) rotate(-12deg)}#shackle{transform:translateY(-9px)}.eyez,.zz,.moon,#glow{display:none}</style>`;
-function sceneSVG(){
+let SCENE_UP=0;
+function sceneSVG(){SCENE_UP=0;
   const fix=x=>x.replace(/style="fill:var\(--tw\)"/g,'fill="#111"').replace(/var\(--art\)/g,"#111").replace(/style="fill:#111;stroke:#111"/g,'fill="#111" stroke="#111"').replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
   if(G.type==="type"){
-    const words=norm(G.text||"");const L=[];for(let i=0;i<words.length;i+=8)L.push(words.slice(i,i+8));const last=L.slice(-6);
-    const top=114-(last.length-1)*12;
+    const words=norm(G.text||"");const L=[];for(let i=0;i<words.length;i+=8)L.push(words.slice(i,i+8));const last=L.slice(-17);
+    const top=114-(last.length-1)*12;SCENE_UP=Math.max(0,26-top);
     const paper=`<rect x="108" y="${top}" width="84" height="${142-top}" fill="#fff" stroke="#e5e5e5"/>`+last.map((l,i)=>`<text x="114" y="${128-(last.length-1-i)*12}" font-size="9" font-weight="600" fill="#111" font-family="Apple SD Gothic Neo,sans-serif">${esc(l)}</text>`).join("");
-    return fix(typeArt().split("<div")[0]).replace('<path d="M44 128',paper+'<path d="M44 128')}
+    return fix(typeArt().split("<div")[0]).replace('viewBox="20 22 260 260"',`viewBox="20 ${22-SCENE_UP} 260 ${260+SCENE_UP}"`).replace('<path d="M44 128',paper+'<path d="M44 128')}
   const svg=G.type==="early"?box({extra:keyhole+bird,before:sky}):box({extra:lock((G.n||0).toLocaleString())});
   return fix(svg).replace(/aria-hidden="true">/,'aria-hidden="true">'+SVGCSS)}
 function artSVG(){
@@ -549,7 +550,8 @@ async function drawCard(th,crop){crop=crop||{s:1,dx:0,dy:0};
     chipsAt(96,1460,"left");foot("left");
   }else if(th==="white"){
         const art=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sceneSVG())).catch(()=>null);
-    if(art)x.drawImage(art,W/2-430,200,860,860);
+    if(art){const k=860/260,up=SCENE_UP*k;x.drawImage(art,W/2-430,200-up,860,860+up);
+      if(up){const gr=x.createLinearGradient(0,0,0,240);gr.addColorStop(0,T.bg);gr.addColorStop(.35,T.bg);gr.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gr;x.fillRect(0,0,W,240)}}
     x.textAlign="center";const p1=Math.min(fit(d.ill[0],W-160,96),fit(d.ill[1],W-160,96));
     x.font=F(800,p1);x.fillStyle=T.fg;x.fillText(d.ill[0],W/2,1260);x.fillStyle=T.big;x.fillText(d.ill[1],W/2,1260+p1*1.25);
     chipsAt(0,1260+p1*1.25+90,"center");foot("center");
