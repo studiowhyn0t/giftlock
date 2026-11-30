@@ -1,7 +1,7 @@
 import { put } from "@vercel/blob";
 import { rand, send, body, norm } from "./_lib.js";
 
-const TYPES = ["early", "tap", "place", "type"];
+const TYPES = ["early", "tap", "type"];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "method" });
@@ -24,10 +24,6 @@ export default async function handler(req, res) {
   } else if (b.type === "type") {
     meta.text = norm(b.text).slice(0, 200);
     if (meta.text.length < 2) return send(res, 400, { error: "text" });
-  } else if (b.type === "place") {
-    const lat = Number(b.lat), lng = Number(b.lng);
-    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return send(res, 400, { error: "place" });
-    Object.assign(meta, { lat, lng, r: [100, 300, 1000].includes(+b.r) ? +b.r : 300, hint: norm(b.hint).slice(0, 60) });
   }
 
   try {

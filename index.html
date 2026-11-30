@@ -6,14 +6,18 @@
 <title>Gift Locker</title>
 <meta name="description" content="미션을 깨야 열리는 선물 링크. A gift link that opens only after a mission.">
 <meta property="og:title" content="Gift Locker">
-<meta property="og:description" content="그냥은 못 줘. Not so fast.">
+<meta property="og:description" content="그냥은 못 줘. 미션을 깨야 열리는 선물.">
+<meta property="og:image" content="https://gift-locker.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='13' width='22' height='15' fill='%23E5322B'/%3E%3Crect x='3' y='9' width='26' height='6' fill='%23E5322B'/%3E%3Crect x='14' y='9' width='4' height='19' fill='%23FFC700'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#fff;--fg:#0A0A0A;--mute:#8C8C8C;--line:#EBEBEB;--soft:#F5F5F5;--inv:#fff;--red:#E5322B}
-@media(prefers-color-scheme:dark){:root{--bg:#0A0A0A;--fg:#F2F2F2;--mute:#7C7C7C;--line:#232323;--soft:#161616;--inv:#0A0A0A}}
+:root{--bg:#fff;--fg:#0A0A0A;--mute:#8C8C8C;--line:#EBEBEB;--soft:#F5F5F5;--inv:#fff;--red:#E5322B;--art:#111;--tw:url(#gK)}
+@media(prefers-color-scheme:dark){:root{--bg:#0A0A0A;--fg:#F2F2F2;--mute:#7C7C7C;--line:#232323;--soft:#161616;--inv:#0A0A0A;--art:#EDEDED;--tw:#2C2C2C}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -32,22 +36,27 @@ header{position:fixed;inset:0 0 auto;z-index:20;height:56px;display:flex;align-i
 .txt{min-height:44px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .mute{color:var(--mute)}
 .split{display:grid;grid-template-columns:minmax(0,1fr)}
-.stageCol{position:sticky;top:56px;z-index:5;height:clamp(210px,40vh,330px);display:grid;place-items:center;background:var(--bg)}
+.stageCol{position:sticky;top:56px;z-index:5;height:clamp(210px,40vh,330px);display:grid;place-items:center;background:var(--bg);transition:height .25s}
 .stageCol::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 .stage{position:relative;height:88%;aspect-ratio:1}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#cStage{cursor:pointer;outline:none}
+.drop-hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.has-img .drop-hint{opacity:0}
 .form{padding:40px 20px 80px;max-width:560px;width:100%;margin:0 auto}
 h1{font-size:clamp(32px,7vw,48px);line-height:1.02;letter-spacing:-.045em;font-weight:750;margin:24px 0 8px}
 .lede{color:var(--mute);margin:0 0 36px}
 .step{display:grid;grid-template-columns:36px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--line)}
 .step>span{font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:2px}
 .step h3{margin:0 0 14px;font-size:15px;font-weight:650}
+.fold{display:flex;width:100%;align-items:center;gap:8px;font-size:15px;font-weight:650;min-height:24px;text-align:left}
+.fold em{font-style:normal;font-weight:500;color:var(--mute);font-size:13px}.fold b{margin-left:auto;font-weight:400;font-size:20px;line-height:1;transition:transform .2s}.fold[aria-expanded=true] b{transform:rotate(45deg)}
 .drop{display:flex;align-items:center;gap:14px;cursor:pointer;min-height:64px}
 .drop input{display:none}
 .drop .ph{width:64px;height:64px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:24px;font-weight:300;flex:none;overflow:hidden}
 .drop .ph img{width:100%;height:100%;object-fit:cover}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tile{text-align:left;padding:14px;border-radius:14px;background:var(--soft);transition:background .2s,color .2s;min-height:68px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{text-align:left;padding:14px 12px;border-radius:14px;background:var(--soft);transition:background .2s,color .2s;min-height:72px;word-break:keep-all}
 .tile b{display:block;font-weight:650;font-size:15px}.tile small{color:var(--mute);font-size:12px}
 .tile.on{background:var(--fg);color:var(--inv)}
 .opts{margin-top:16px}
@@ -61,24 +70,26 @@ textarea{height:auto;padding:12px 14px;resize:none;line-height:1.5;min-height:92
 .chips button.on{background:var(--fg);color:var(--inv);box-shadow:none}
 .cap{font-size:12px;color:var(--mute);margin:8px 2px 0}
 .stack>*+*{margin-top:8px}
-#map{height:220px;border-radius:14px;margin-top:8px;background:var(--soft);overflow:hidden;position:relative;z-index:1}
-#map .leaflet-tile-pane{filter:grayscale(1)}
-@media(prefers-color-scheme:dark){#map .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.9)}}
-.leaflet-control-attribution{font-size:9px!important;background:transparent!important}
-.mapwrap{position:relative}
-.mapwrap .here{position:absolute;right:10px;top:18px;z-index:500;height:34px;padding:0 12px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:600;box-shadow:0 1px 6px rgba(0,0,0,.12)}
-.pinDot{width:18px;height:18px;border-radius:50%;background:#E5322B;box-shadow:0 0 0 4px rgba(229,50,43,.25)}
-.status{font-size:13px;margin:8px 2px 0;min-height:20px;color:var(--mute)}.status.ok{color:var(--fg)}.status.bad{color:var(--red)}
-.maplinks{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap;align-items:center}
-.maplinks a{color:var(--fg);font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
 .cta{display:flex;gap:20px;align-items:center;padding-top:26px;border-top:1px solid var(--line)}
+.err:empty{display:none}
 .err{color:var(--red);font-size:13px;min-height:20px;margin-top:12px}
-.result{padding-top:26px;border-top:1px solid var(--line);animation:rise .4s ease-out}
+.result{padding-top:26px;border-top:1px solid var(--line);animation:rise .4s ease-out;scroll-margin-bottom:24px}
 .result h2{font-size:28px;letter-spacing:-.04em;margin:0 0 14px;font-weight:750}
-.linkbox{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:6px 6px 6px 18px}
+.btn.wide{width:100%;margin-bottom:10px}
+.linkbox{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:4px 4px 4px 18px}
 .linkbox input{flex:1;border:0;background:none;outline:none;font-size:14px;height:40px}
 .linkbox .btn{height:40px;padding:0 18px;font-size:13px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:899px) and (max-height:620px){.stageCol{position:relative;top:0}.stageCol::after{display:none}}
+@media(max-width:899px){
+  .ctaBar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);padding:12px 20px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+  .ctaBar .cta{padding:0;border:0}.ctaBar .btn{flex:1}
+  .ctaBar .err{margin:8px 0 0}
+  .form{padding-bottom:140px}
+  body.kb .stageCol{height:120px}
+  body.kb .ctaBar{position:static;padding:26px 0 0;box-shadow:none}
+  body.kb .drop-hint{opacity:0}
+}
 @media(min-width:900px){
   .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100vh}
   .stageCol{top:0;height:100vh}
@@ -117,7 +128,6 @@ textarea{height:auto;padding:12px 14px;resize:none;line-height:1.5;min-height:92
 #lock{transform:translate(142px,198px);transition:transform .9s ease-in,opacity .9s}
 #shackle{transition:transform .3s}.unlocked #shackle{transform:translateY(-9px)}
 .open #lock{transform:translate(160px,340px) rotate(35deg);opacity:0}
-.ok #pinHead{fill:#FFC700}.ok #pinQ{fill:#111}
 .paper{position:absolute;left:30%;width:40%;bottom:52%;height:6%;background:#fff;color:#111;border-radius:3px 3px 0 0;padding:7px 8px;font-size:clamp(9px,2.6vw,12px);line-height:1.35;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:height .25s;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 -8px 20px rgba(0,0,0,.06);word-break:break-all}
 .paper img{width:100%;border-radius:2px;margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -144,19 +154,20 @@ textarea{height:auto;padding:12px 14px;resize:none;line-height:1.5;min-height:92
 
 <main>
   <section id="compose" class="split">
-    <div class="stageCol"><div class="stage" id="cStage"></div></div>
+    <div class="stageCol"><div class="stage" id="cStage" role="button" tabindex="0"></div><span class="drop-hint" id="dropHint" data-t="tapBox"></span></div>
     <div class="form">
       <h1 data-t="h1"></h1>
       <p class="lede" data-t="lede"></p>
       <div class="step"><span>01</span><div><h3 data-t="s1"></h3>
         <label class="drop"><span class="ph" id="ph">+</span><span id="dropTx" data-t="pick"></span><input id="file" type="file" accept="image/*"></label></div></div>
       <div class="step"><span>02</span><div><h3 data-t="s2"></h3><div class="tiles" id="tiles"></div><div class="opts" id="opts"></div></div></div>
-      <div class="step"><span>03</span><div><h3 data-t="s3"></h3>
-        <div class="stack"><input class="field" id="from" maxlength="20" data-ph="from"><input class="field" id="msg" maxlength="80" data-ph="msg"></div></div></div>
-      <div id="ctaWrap"><div class="cta"><button class="btn" id="lockBtn" data-t="cta"></button><button class="txt" id="prevBtn" data-t="preview"></button></div><div class="err" id="err"></div></div>
+      <div class="step"><span>03</span><div><button class="fold" id="noteBtn" aria-expanded="false"><span data-t="s3"></span><em data-t="optional"></em><b>+</b></button>
+        <div class="stack hide" id="note" style="margin-top:14px"><input class="field" id="from" maxlength="20" data-ph="from"><input class="field" id="msg" maxlength="80" data-ph="msg"></div></div></div>
+      <div id="ctaWrap" class="ctaBar"><div class="cta"><button class="btn" id="lockBtn" data-t="cta"></button><button class="txt" id="prevBtn" data-t="preview"></button></div><div class="err" id="err"></div></div>
       <div class="result hide" id="result"><h2 data-t="locked"></h2>
-        <div class="linkbox"><input id="link" readonly aria-label="link"><button class="btn" id="copy" data-t="copy"></button></div>
-        <div class="acts" style="justify-content:flex-start"><button class="txt" id="share" data-t="share"></button><button class="txt" id="again" data-t="again"></button></div></div>
+        <button class="btn wide" id="share" data-t="share"></button>
+        <div class="linkbox"><input id="link" readonly aria-label="link"><button class="txt" id="copy" data-t="copy" style="padding:0 12px"></button></div>
+        <div class="acts" style="justify-content:flex-start"><button class="txt" id="prev2" data-t="preview"></button><button class="txt mute" id="again" data-t="again"></button></div></div>
     </div>
   </section>
 
@@ -174,34 +185,30 @@ textarea{height:auto;padding:12px 14px;resize:none;line-height:1.5;min-height:92
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const T={
-ko:{h1:"그냥은 못 줘.",lede:"미션을 깨야 열리는 선물 링크.",s1:"선물",pick:"기프티콘 이미지 선택",change:"변경",s2:"잠금",s3:"메모",from:"보내는 사람",msg:"한마디",
- cta:"잠그고 링크 받기",locking:"잠그는 중…",preview:"미리보기",locked:"잠겼어요.",copy:"복사",copied:"복사했어요",share:"공유하기",again:"새 선물",send:"나도 보내기",
- early:"얼리버드",earlyS:"정한 시간에만",tap:"n번 탭",tapS:"손가락 운동",place:"장소",placeS:"거기 가야 열림",type:"깜지",typeS:"손으로 타자",
+ko:{tapBox:"눌러서 선물 넣기",h1:"그냥은 못 줘.",lede:"미션을 깨야 열리는 선물 링크.",s1:"선물",pick:"기프티콘 이미지 선택",change:"변경",s2:"잠금",s3:"메모",optional:"선택",from:"보내는 사람",msg:"한마디",
+ cta:"잠그고 링크 받기",locking:"잠그는 중…",preview:"미리보기",locked:"잠겼어요.",copy:"복사",copied:"복사했어요",share:"카톡·메시지로 보내기",again:"새 선물",send:"나도 보내기",
+ early:"얼리버드",earlyS:"정한 시간에만",tap:"n번 탭",tapS:"손가락 운동",type:"깜지",typeS:"손으로 타자",
  window:"받는 사람 현지 시간 기준",taps:"횟수",
- link:"카카오맵 · 네이버지도 · 구글맵 링크",finding:"위치 찾는 중…",found:"위치 설정됨",nofind:"링크에서 위치를 못 찾았어요. 지도를 눌러 핀을 찍어 주세요.",tapmap:"링크를 붙여넣거나 지도를 눌러 핀을 찍어요",openMaps:"지도 열기",here:"현재 위치",hint:"힌트 (선택)",noloc:"위치를 가져오지 못했어요",
  defText:"나는 이 선물을 받을 자격이 충분히 있는 사람이며 보내준 친구에게 평생 감사하며 살겠습니다",
- needImg:"선물 이미지를 골라 주세요",needText:"따라 칠 문장을 적어 주세요",needPlace:"장소를 정해 주세요",needTime:"시작과 끝 시간이 같아요",tooBig:"이미지가 너무 커요",fail:"잠시 뒤에 다시 해 주세요",
+ needImg:"선물 이미지를 골라 주세요",needText:"따라 칠 문장을 적어 주세요",needTime:"시작과 끝 시간이 같아요",tooBig:"이미지가 너무 커요",fail:"잠시 뒤에 다시 해 주세요",
  giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",
  eLine:"{a} – {b} 사이에만 열려요",wake:"열쇠 가져와",sleepIn:"{h}시간 {m}분 뒤에 깨요",
  tLine:"자물쇠를 {n}번 두드리세요",tapBtn:"톡",
- pLine:"그 장소 {r} 안에서 열려요",check:"내 위치 확인",locating:"위치 확인 중…",denied:"위치 권한을 허용해 주세요",arrived:"도착",near:"거의 다 왔어요",far:"아직 멀어요",
  yLine:"그대로 따라 치세요. 붙여넣기 금지.",yPh:"여기에 입력",noPaste:"붙여넣기 금지",
- unlocked:"열렸어요.",save:"이미지 저장",hold:"길게 눌러 저장할 수도 있어요",skip:"미리보기 · 건너뛰기",net:"연결이 불안정해요",
- asleep:"아직 시간이 아니에요",count:"아직 덜 두드렸어요",text:"문장이 달라요",coords:"위치를 확인해 주세요",shareText:"그냥은 못 줘. 미션을 깨면 열려요."},
-en:{h1:"Not so fast.",lede:"A gift link that opens only after a mission.",s1:"Gift",pick:"Choose gift image",change:"Change",s2:"Lock",s3:"Note",from:"From",msg:"Message",
- cta:"Lock & get link",locking:"Locking…",preview:"Preview",locked:"Locked.",copy:"Copy",copied:"Copied",share:"Share",again:"New gift",send:"Send one",
- early:"Early bird",earlyS:"Only at set hours",tap:"Tap ×N",tapS:"Finger workout",place:"Place",placeS:"Be there",type:"Copy out",typeS:"Type it by hand",
+ unlocked:"열렸어요.",ext:"브라우저로 열기",save:"이미지 저장",hold:"길게 눌러 저장할 수도 있어요",skip:"미리보기 · 건너뛰기",net:"연결이 불안정해요",
+ asleep:"아직 시간이 아니에요",count:"아직 덜 두드렸어요",text:"문장이 달라요",shareText:"그냥은 못 줘. 미션을 깨면 열려요."},
+en:{tapBox:"Tap to add your gift",h1:"Not so fast.",lede:"A gift link that opens only after a mission.",s1:"Gift",pick:"Choose gift image",change:"Change",s2:"Lock",s3:"Note",optional:"Optional",from:"From",msg:"Message",
+ cta:"Lock & get link",locking:"Locking…",preview:"Preview",locked:"Locked.",copy:"Copy",copied:"Copied",share:"Send link",again:"New gift",send:"Send one",
+ early:"Early bird",earlyS:"Only at set hours",tap:"Tap ×N",tapS:"Finger workout",type:"Copy out",typeS:"Type it by hand",
  window:"Recipient's local time",taps:"Taps",
- link:"Kakao · Naver · Google Maps link",finding:"Finding…",found:"Location set",nofind:"Couldn't read that link. Tap the map to drop a pin.",tapmap:"Paste a link or tap the map",openMaps:"Open maps",here:"My location",hint:"Hint (optional)",noloc:"Couldn't get your location",
  defText:"I solemnly swear I deserve this gift and will thank my friend forever",
- needImg:"Choose an image",needText:"Write the sentence",needPlace:"Set a place",needTime:"Start and end can't match",tooBig:"Image is too large",fail:"Something went wrong. Try again.",
+ needImg:"Choose an image",needText:"Write the sentence",needTime:"Start and end can't match",tooBig:"Image is too large",fail:"Something went wrong. Try again.",
  giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",
  eLine:"Opens only between {a} and {b}",wake:"Bring the key",sleepIn:"Wakes in {h}h {m}m",
  tLine:"Tap the lock {n} times",tapBtn:"Tap",
- pLine:"Opens within {r} of the spot",check:"Check my location",locating:"Locating…",denied:"Allow location access",arrived:"You're here",near:"Getting warm",far:"Still far",
  yLine:"Type it exactly. No pasting.",yPh:"Type here",noPaste:"No pasting",
- unlocked:"Unlocked.",save:"Save image",hold:"Or long-press to save",skip:"Preview · Skip",net:"Connection problem",
- asleep:"Not time yet",count:"Keep tapping",text:"Text doesn't match",coords:"Check your location",shareText:"Not so fast. Finish the mission to open it."}};
+ unlocked:"Unlocked.",ext:"Open in browser",save:"Save image",hold:"Or long-press to save",skip:"Preview · Skip",net:"Connection problem",
+ asleep:"Not time yet",count:"Keep tapping",text:"Text doesn't match",shareText:"Not so fast. Finish the mission to open it."}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get("lang")||((navigator.language||"").startsWith("ko")?"ko":"en");
 const t=(k,v={})=>(T[lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
@@ -243,39 +250,32 @@ const bird=`<g id="bird"><path d="M-16 4 L-30 -2 L-26 10Z" fill="#D19400"/><elli
   <path class="wing" d="M-13 -1 C-6 14 8 12 6 -2Z" fill="#E9AA00"/><circle cx="10" cy="-12" r="11" fill="url(#gY)"/>
   <circle class="eye" cx="14" cy="-14" r="2.2" fill="#111"/><rect class="eyez" x="10.5" y="-14" width="7" height="2" rx="1" fill="#111"/>
   <path d="M20 -11 L30 -8 L20 -5Z" fill="#E5322B"/><rect x="-5" y="19" width="2.4" height="6" rx="1" fill="#E5322B"/><rect x="3" y="19" width="2.4" height="6" rx="1" fill="#E5322B"/>
-  <g transform="translate(29,-8)"><circle r="4.6" fill="none" stroke="#111" stroke-width="2.6"/><rect x="4" y="-1.3" width="13" height="2.6" rx="1.3" fill="#111"/><rect x="12" width="2.4" height="5" fill="#111"/><rect x="15.5" width="2.4" height="3.6" fill="#111"/></g></g>`;
+  <g transform="translate(29,-8)" style="fill:var(--art);stroke:var(--art)"><circle r="4.6" fill="none" stroke-width="2.6"/><rect x="4" y="-1.3" width="13" height="2.6" rx="1.3" stroke="none"/><rect x="12" width="2.4" height="5" stroke="none"/><rect x="15.5" width="2.4" height="3.6" stroke="none"/></g></g>`;
 const sky=`<g class="sun"><circle cx="254" cy="46" r="30" fill="url(#gG)"/><circle cx="254" cy="46" r="15" fill="url(#gY)"/></g>
   <g class="moon"><circle cx="254" cy="46" r="16" fill="url(#gY)"/><circle cx="263" cy="39" r="14" fill="var(--bg)"/></g>
-  <text class="zz" x="276" y="208" font-size="13" font-weight="700" fill="#111" opacity=".55" font-family="Pretendard Variable,sans-serif">z z</text>`;
+  <text class="zz" x="276" y="208" font-size="13" font-weight="700" style="fill:var(--art)" opacity=".55" font-family="Pretendard Variable,sans-serif">z z</text>`;
 const keyhole=`<g transform="translate(103,204)"><circle cy="-4" r="6" fill="#111"/><path d="M-3 -1 L3 -1 L4.5 11 L-4.5 11Z" fill="#111"/></g>`;
 const lock=n=>{const L=String(n).length;return `<g id="lock"><path id="shackle" d="M-15 2 V-14 a15 15 0 0 1 30 0 V2" fill="none" stroke="url(#gK)" stroke-width="7" stroke-linecap="round"/>
   <rect x="-27" y="-2" width="54" height="46" rx="10" fill="url(#gY)"/><rect x="-27" y="-2" width="54" height="7" rx="3.5" fill="#fff" opacity=".3"/>
   <text id="lockN" y="${L>3?28:30}" text-anchor="middle" font-size="${L>4?14:L>3?17:21}" font-weight="800" font-family="Pretendard Variable,sans-serif" fill="#111">${esc(n)}</text></g>`};
-function mapArt(cls=""){return `<svg viewBox="0 0 300 300" class="${cls}" aria-hidden="true">${shadow(150,256,120)}
-  <path d="M34 88 L112 68 L112 236 L34 256Z" fill="url(#gY)"/><path d="M112 68 L188 88 L188 256 L112 236Z" fill="url(#gY2)"/><path d="M188 88 L266 68 L266 236 L188 256Z" fill="url(#gY)"/>
-  <path d="M50 220 C82 198 70 160 112 150 S170 192 154 168" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
-  <path d="M206 116 l12 12 M218 116 l-12 12" stroke="#111" stroke-width="3.2" stroke-linecap="round"/><circle cx="70" cy="118" r="9" fill="#111" opacity=".12"/>
-  <g transform="translate(154,172)"><ellipse cy="3" rx="13" ry="4.5" fill="#000" opacity=".2"/><path d="M0 0 C-27 -30 -25 -68 0 -68 C25 -68 27 -30 0 0Z" fill="url(#gF)"/>
-  <circle id="pinHead" cy="-42" r="14.5" fill="#111"/><text id="pinQ" y="-35" text-anchor="middle" font-size="19" font-weight="800" fill="#FFC700" font-family="Pretendard Variable,sans-serif">?</text></g></svg>`}
 function typeArt(){const keys=[[198,9],[219,8],[239,7]].map(([y,c])=>Array.from({length:c},(_,i)=>`<circle cx="${150+(i-(c-1)/2)*20}" cy="${y}" r="7" fill="url(#gY)"/>`).join("")).join("");
-  return `<svg viewBox="0 0 300 300" aria-hidden="true">${shadow(150,266,116)}<path d="M68 160 H232 L266 262 H34Z" fill="url(#gK)"/>
+  return `<svg viewBox="0 0 300 300" aria-hidden="true">${shadow(150,266,116)}<path d="M68 160 H232 L266 262 H34Z" style="fill:var(--tw)"/>
   <path d="M68 160 H232 L236 171 H64Z" fill="#fff" opacity=".08"/>${keys}<rect x="112" y="248" width="76" height="8" rx="4" fill="url(#gY)"/>
   <rect x="54" y="138" width="192" height="22" rx="11" fill="url(#gF)"/><circle cx="46" cy="149" r="10" fill="url(#gY)"/><circle cx="254" cy="149" r="10" fill="url(#gY)"/>
-  <path d="M232 134 l16 -12 h12" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg><div class="paper" id="paper"></div>`}
+  <path d="M232 134 l16 -12 h12" fill="none" style="stroke:var(--art)" stroke-width="4" stroke-linecap="round"/></svg><div class="paper" id="paper"></div>`}
 function scene(type,{n=0,img=null,cls=""}={}){
   if(type==="early")return box({extra:keyhole+bird,before:sky,img,cls});
   if(type==="tap")return box({extra:lock(n),img,cls});
-  if(type==="place")return mapArt(cls);
   if(type==="type")return typeArt();
   return box({img,cls});
 }
 function setPaper(stage,txt,ratio){const p=stage.querySelector("#paper");if(!p)return;p.textContent=txt;p.style.height=(6+ratio*42)+"%"}
 
 /* ---------- compose ---------- */
-const draft={type:"early",start:300,end:540,n:1000,text:"",textTouched:false,lat:null,lng:null,r:300,hint:"",img:null};
-const MS=["early","tap","place","type"];
+const draft={type:"early",start:300,end:540,n:1000,text:"",textTouched:false,img:null};
+const MS=["early","tap","type"];
 function drawCompose(){
-  const st=$("#cStage");
+  const st=$("#cStage");$(".stageCol").classList.toggle("has-img",!!draft.img);
   st.innerHTML=scene(draft.type,{n:draft.n,img:draft.img,cls:draft.img?"ajar":""});
   if(draft.type==="type")setPaper(st,draft.text.slice(0,24),.3);
 }
@@ -298,49 +298,8 @@ function renderOpts(){
   }else if(k==="type"){
     o.innerHTML=`<textarea id="tx" maxlength="200" rows="3" aria-label="text">${esc(draft.text)}</textarea>`;
     $("#tx").oninput=e=>{draft.text=e.target.value;draft.textTouched=true;setPaper($("#cStage"),draft.text.slice(0,24),.3)};
-  }else{
-    o.innerHTML=`<input class="field" id="ml" inputmode="url" placeholder="${t("link")}" autocomplete="off">
-      <div class="status" id="pst"></div>
-      <div class="mapwrap"><div id="map"></div><button class="here" id="here">◎ ${t("here")}</button></div>
-      <div class="maplinks"><span>${t("openMaps")}</span><a href="https://map.kakao.com" target="_blank" rel="noopener">Kakao</a><a href="https://map.naver.com" target="_blank" rel="noopener">Naver</a><a href="https://maps.google.com" target="_blank" rel="noopener">Google</a></div>
-      <div class="chips" id="rad">${[100,300,1000].map(v=>`<button data-r="${v}" class="${v===draft.r?"on":""}">${v<1000?v+"m":"1km"}</button>`).join("")}</div>
-      <input class="field" id="hint" maxlength="60" placeholder="${t("hint")}" value="${esc(draft.hint)}" style="margin-top:8px">`;
-    showPst(draft.lat!=null?"✓ "+t("found"):t("tapmap"),draft.lat!=null?"ok":"");
-    let tm;
-    const go=async v=>{v=v.trim();if(!v)return;showPst(t("finding"));
-      try{const p=await api("/api/resolve?u="+encodeURIComponent(v));setPlace(p.lat,p.lng,true);showPst("✓ "+t("found"),"ok")}
-      catch(e){showPst(t("nofind"),"bad")}};
-    $("#ml").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>go(e.target.value),450)};
-    $("#here").onclick=()=>locate(p=>{setPlace(p[0],p[1],true);showPst("✓ "+t("found"),"ok")},()=>showPst(t("noloc"),"bad"));
-    $$("[data-r]").forEach(b=>b.onclick=()=>{draft.r=+b.dataset.r;$$("[data-r]").forEach(x=>x.classList.toggle("on",x===b));if(circle)circle.setRadius(draft.r)});
-    $("#hint").oninput=e=>draft.hint=e.target.value;
-    initMap();
   }
 }
-function showPst(m,c=""){const s=$("#pst");if(s){s.textContent=m;s.className="status "+c}}
-let map=null,marker=null,circle=null;
-function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{
-  const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
-  const s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function initMap(){
-  try{await loadLeaflet()}catch(e){return}
-  const el=$("#map");if(!el)return;
-  if(map){map.remove();map=null;marker=null;circle=null}
-  const c=draft.lat!=null?[draft.lat,draft.lng]:[37.5665,126.978];
-  map=L.map(el,{zoomControl:false}).setView(c,draft.lat!=null?16:12);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(map);
-  map.on("click",e=>{setPlace(e.latlng.lat,e.latlng.lng,false);showPst("✓ "+t("found"),"ok")});
-  if(draft.lat!=null)setPlace(draft.lat,draft.lng,false);
-}
-function setPlace(lat,lng,fly){
-  draft.lat=+lat.toFixed(6);draft.lng=+lng.toFixed(6);if(!map||!window.L)return;
-  const ll=[draft.lat,draft.lng];
-  if(!marker){marker=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="pinDot"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
-    circle=L.circle(ll,{radius:draft.r,color:"#111",weight:1,fillColor:"#111",fillOpacity:.06}).addTo(map)}
-  else{marker.setLatLng(ll);circle.setLatLng(ll)}
-  if(fly)map.setView(ll,16);
-}
-function locate(ok,bad){if(!navigator.geolocation){bad();return}navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),bad,{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
 
 $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{draft.img=await shrink(f);$("#ph").innerHTML=`<img src="${draft.img}" alt="">`;$("#dropTx").textContent=t("change");drawCompose();resetResult()}catch(err){toast(t("fail"))}};
@@ -353,14 +312,12 @@ function check(){
   if(!draft.img)return "needImg";
   if(draft.type==="early"&&draft.start===draft.end)return "needTime";
   if(draft.type==="type"&&norm(draft.text).length<2)return "needText";
-  if(draft.type==="place"&&draft.lat==null)return "needPlace";
   return "";
 }
 function payload(){const g={type:draft.type,from:$("#from").value.trim().slice(0,20),msg:$("#msg").value.trim().slice(0,80)};
   if(g.type==="early"){g.start=draft.start;g.end=draft.end}
   if(g.type==="tap")g.n=draft.n;
   if(g.type==="type")g.text=norm(draft.text).slice(0,200);
-  if(g.type==="place"){g.lat=draft.lat;g.lng=draft.lng;g.r=draft.r;g.hint=draft.hint.trim().slice(0,60)}
   return g}
 function resetResult(){$("#result").classList.add("hide");$("#ctaWrap").classList.remove("hide")}
 $("#lockBtn").onclick=async()=>{
@@ -375,9 +332,15 @@ $("#lockBtn").onclick=async()=>{
   }catch(err){$("#err").textContent=t(err.status===413?"tooBig":"fail")}
   finally{b.disabled=false;b.textContent=t("cta")}
 };
+$("#noteBtn").onclick=()=>{const n=$("#note"),open=n.classList.toggle("hide");$("#noteBtn").setAttribute("aria-expanded",String(!open));if(!open)$("#from").focus()};
+$("#cStage").onclick=()=>{if(!draft.img)$("#file").click()};
+$("#cStage").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!draft.img){e.preventDefault();$("#file").click()}};
+document.addEventListener("focusin",e=>{if(e.target.matches(".form input:not([type=file]),.form textarea"))document.body.classList.add("kb")});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches(".form input,.form textarea"))document.body.classList.remove("kb")},80));
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#link").value);toast(t("copied"))}catch(e){$("#link").select()}};
 $("#share").onclick=async()=>{const url=$("#link").value;
-  if(navigator.share){try{await navigator.share({title:"Gift Locker",text:t("shareText"),url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast(t("copied"))}catch(e){}}};
+  if(navigator.share){try{await navigator.share({title:"Gift Locker",text:t("shareText"),url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast(t("copied"))}catch(e){$("#link").select()}}};
+$("#prev2").onclick=()=>{preview={...payload(),img:draft.img};history.pushState(null,"","/preview");route()};
 $("#again").onclick=()=>{draft.img=null;$("#ph").textContent="+";$("#dropTx").textContent=t("pick");$("#file").value="";resetResult();drawCompose();scrollTo({top:0,behavior:"smooth"})};
 $("#prevBtn").onclick=()=>{const e=check();$("#err").textContent=e?t(e):"";if(e)return;preview={...payload(),img:draft.img};history.pushState(null,"","/preview");route()};
 
@@ -396,7 +359,7 @@ function startRecv(){
   $("#rFrom").textContent=G.from?"FROM "+G.from.toUpperCase():"";
   $("#rTitle").textContent=G.from?t("giftFrom",{f:G.from}):t("gift");
   $("#rStage").innerHTML=scene(G.type,{n:G.n,cls:"sealed"});
-  ({early:rEarly,tap:rTap,place:rPlace,type:rType})[G.type]();
+  ({early:rEarly,tap:rTap,type:rType})[G.type]();
 }
 const P=()=>$("#rPanel");
 function skip(){return GID==="preview"?`<div class="acts"><button class="txt mute" id="skip">${t("skip")}</button></div>`:""}
@@ -411,13 +374,12 @@ async function win(img){
   const st=$("#rStage"),svg=st.querySelector("svg");
   if(G.type==="early"&&svg){svg.classList.remove("sleep");svg.classList.add("fly");await sleep(2400)}
   if(G.type==="tap"&&svg){svg.classList.add("unlocked");await sleep(300)}
-  if(G.type==="place"){st.innerHTML=box({cls:"sealed"});await sleep(40)}
   if(G.type==="type"){const p=$("#paper");const im=new Image();im.src=img;im.alt="";p.prepend(im);p.style.height="52%"}
   else st.querySelector("svg").classList.add("open");
   P().innerHTML="";
   const R=$("#reveal");R.className="";
   R.innerHTML=`<h1 style="font-size:28px;margin:0 0 16px">${t("unlocked")}</h1><img id="gi" alt="">${G.msg?`<p class="msg">${G.from?`<b>${esc(G.from)}</b> · `:""}${esc(G.msg)}</p>`:""}
-    <div class="acts"><a class="btn" id="sv" download="gift.jpg">${t("save")}</a><button class="txt" id="own">${t("send")}</button></div><p class="cap">${t("hold")}</p>`;
+    <div class="acts"><a class="btn" id="sv" download="gift.jpg">${t("save")}</a><button class="txt" id="own">${t("send")}</button></div><p class="cap">${t("hold")}</p>${/KAKAOTALK/i.test(navigator.userAgent)?`<p class="cap"><a class="txt" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">${t("ext")}</a></p>`:""}`;
   $("#gi").src=img;$("#sv").href=img;$("#own").onclick=goCompose;
   setTimeout(()=>R.scrollIntoView({behavior:"smooth",block:"start"}),600);
 }
@@ -440,18 +402,6 @@ function rTap(){
   const hit=e=>{if(left<=0||won)return;if(e)e.preventDefault();left--;show();clearTimeout(sv);sv=setTimeout(()=>store.set(key,left),300);if(left===0){store.set(key,0);done()}};
   st.style.touchAction="manipulation";st.style.userSelect="none";st.style.cursor="pointer";st.onpointerdown=hit;$("#tb").onclick=()=>hit();
   if(left===0)done();
-}
-function rPlace(){
-  const r=G.r||300;
-  P().innerHTML=`${G.hint?`<p class="target" style="text-align:center;margin:0 0 16px">${esc(G.hint)}</p>`:""}<p class="line">${t("pLine",{r:r<1000?r+"m":"1km"})}</p>
-    <button class="btn" id="ck">${t("check")}</button><p class="big hide" id="dd"></p><p class="cap" id="dt"></p>${skip()}`;bindSkip();
-  const judge=async(lat,lng)=>{
-    let res;if(GID==="preview")res={ok:true};else{try{res=await api("/api/open",{id:GID,lat,lng})}catch(e){$("#dt").textContent=t("net");return}}
-    const dd=$("#dd");dd.classList.remove("hide");
-    if(res.ok){$("#rStage svg").classList.add("ok");$("#pinQ").textContent="!";dd.textContent=t("arrived");$("#dt").textContent="";await sleep(800);win(res.img||G.img);return}
-    if(res.dist==null){dd.classList.add("hide");$("#dt").textContent=t(res.code||"net");return}
-    const m=res.dist;dd.textContent=m<1000?Math.round(m)+"m":(m/1000).toFixed(1)+"km";$("#dt").textContent=t(m<r*5?"near":"far")};
-  $("#ck").onclick=()=>{$("#dt").textContent=t("locating");locate(p=>judge(p[0],p[1]),()=>{$("#dt").textContent=t("denied")})};
 }
 function rType(){
   const target=norm(G.text||""),st=$("#rStage");

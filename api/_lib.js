@@ -40,11 +40,4 @@ export function localMinutes(req, fallbackTz) {
   return d.getUTCHours() * 60 + d.getUTCMinutes();
 }
 
-export function haversine(a, b, c, d) {
-  const R = 6371000, r = (x) => (x * Math.PI) / 180;
-  const x = r(c - a), y = r(d - b);
-  const h = Math.sin(x / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(y / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-
 export const inWindow = (m, start, end) => (start < end ? m >= start && m < end : m >= start || m < end);

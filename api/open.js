@@ -1,4 +1,4 @@
-import { getMeta, send, body, norm, localMinutes, inWindow, haversine } from "./_lib.js";
+import { getMeta, send, body, norm, localMinutes, inWindow } from "./_lib.js";
 
 // Checks the mission on the server and only then hands out the image URL.
 export default async function handler(req, res) {
@@ -20,12 +20,6 @@ export default async function handler(req, res) {
       return Number(b.count) >= g.n ? pass() : nope("count");
     case "type":
       return norm(b.text) === g.text ? pass() : nope("text");
-    case "place": {
-      const lat = Number(b.lat), lng = Number(b.lng);
-      if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return nope("coords");
-      const d = haversine(lat, lng, g.lat, g.lng);
-      return d <= g.r ? pass() : nope("far", { dist: Math.round(d) });
-    }
     default:
       return send(res, 400, { error: "type" });
   }
