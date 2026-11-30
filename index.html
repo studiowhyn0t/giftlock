@@ -39,7 +39,7 @@ header{gap:14px}
 .sheet .top{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;height:44px;font-weight:650;font-size:15px}
 .sheet .x{width:44px;height:44px;font-size:24px;line-height:1;margin-right:-12px}
 .sheet .pv{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:8px 0 14px}
-.sheet .pv img{max-height:100%;max-width:100%;aspect-ratio:9/16;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(0,0,0,.12)}
+.sheet .pv canvas{max-height:100%;max-width:100%;aspect-ratio:9/16;touch-action:none;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(0,0,0,.12)}
 .sw3{display:flex;gap:14px;justify-content:center;margin-bottom:16px}.sw3 button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.sw3 button.on{outline:2px solid var(--fg);outline-offset:3px}
 .sheet .btn,.sheet .minis{max-width:420px}
 .foot{display:block;margin:10px auto -4px;padding:6px 10px;font-size:11px;font-weight:500;color:var(--mute);text-decoration:none;opacity:.8;flex:none}
@@ -531,7 +531,7 @@ async function giftImage(){
   if(giftBmp)return giftBmp;const src=G.imgUrl||G.img;if(!src)return null;
   try{giftBmp=await loadImg(src,!/^(data|blob):/.test(src))}catch(e){try{const b=await (await fetch(src)).blob();giftBmp=await loadImg(URL.createObjectURL(b))}catch(e2){giftBmp=null}}
   return giftBmp}
-async function drawCard(th){
+async function drawCard(th,crop){crop=crop||{s:1,dx:0,dy:0};
   const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),T=TH[th],d=cardData();
   const F=(w,px)=>`${w} ${px}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
   const all=[t("h1"),d.big,...d.lines,...d.ill,...d.img,...d.chips,t("cMore"),d.host].join("");
@@ -563,23 +563,46 @@ async function drawCard(th){
     const zig=(y)=>{x.lineTo(fx+fw,y);for(let i=fw;i>=0;i-=40)x.lineTo(fx+i,y+(i/40%2?18:0));x.lineTo(fx,y)};
     x.beginPath();x.moveTo(fx+24,fy);x.arcTo(fx+fw,fy,fx+fw,fy+fh,24);zig(fy+fh);x.arcTo(fx,fy,fx+fw,fy,24);x.closePath();
     x.fillStyle="#fff";x.fill();x.clip();
-    if(im){const sc=fw/im.width;x.drawImage(im,fx,fy,fw,im.height*sc)}
+    if(im){const sc=fw/im.width;crop.s=Math.min(4,Math.max(1,crop.s));const w=fw*crop.s,h=im.height*sc*crop.s;
+      crop.dx=Math.min((w-fw)/2,Math.max(-(w-fw)/2,crop.dx));crop.dy=Math.min(0,Math.max(fh-h,crop.dy));
+      c._f={fx,fy,fw,fh,w,h};x.drawImage(im,fx+(fw-w)/2+crop.dx,fy+crop.dy,w,h)}
     else{x.fillStyle="#FFC700";x.fillRect(fx,fy,fw,fh*.6)}
     x.restore();
     chipsAt(96,fy+fh+80,"left");foot("left");
   }
   return c}
 function brag(){
-  let th=TH[store.get("cardTheme")]?store.get("cardTheme"):"red",blob=null,url="";
+  let th=TH[store.get("cardTheme")]?store.get("cardTheme"):"red",blob=null,url="",busy=false,again=false,bt=null,last=null;
+  const crop={s:1,dx:0,dy:0};
   const el=document.createElement("div");el.className="sheet fade";
   el.innerHTML=`<div class="top"><span>${t("bragT")}</span><button class="x" id="sx" aria-label="close">×</button></div>
-    <div class="pv"><img id="cimg" alt=""></div>
+    <div class="pv"><canvas id="ccv" width="1080" height="1920"></canvas></div>
     <div class="sw3">${Object.keys(TH).map(k=>`<button data-th="${k}" style="background:${TH[k].bg}" aria-label="${k}"></button>`).join("")}</div>
     <button class="btn" id="cshare">${t("share")}</button><div class="minis"><button id="csave">${t("saveImg")}</button></div>`;
   document.body.appendChild(el);
-  const render=async()=>{el.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===th));
-    const c=await drawCard(th);blob=await new Promise(r=>c.toBlob(r,"image/png"));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);el.querySelector("#cimg").src=url};
+  const cv=el.querySelector("#ccv"),cx=cv.getContext("2d");
+  const makeBlob=()=>{clearTimeout(bt);bt=setTimeout(()=>cv.toBlob(b=>{blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b)},"image/png"),250)};
+  const render=async()=>{if(busy){again=true;return}busy=true;
+    el.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===th));
+    const c=await drawCard(th,crop);last=c._f||null;cx.drawImage(c,0,0);busy=false;
+    if(again){again=false;render()}else makeBlob()};
   el.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{th=b.dataset.th;store.set("cardTheme",th);render()});
+  // Pinch to zoom, drag to move the gift image inside the frame (black card only).
+  const pts=new Map();let g0=null;
+  const k=()=>1080/cv.clientWidth,pos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*k(),y:(e.clientY-r.top)*k()}};
+  const snap=()=>{const p=[...pts.values()];g0=p.length>1?{d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),m:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2}}:{m:p[0]}};
+  const zoomAt=(m,r)=>{if(!last)return;const ns=Math.min(4,Math.max(1,crop.s*r));r=ns/crop.s;
+    const x0=last.fx+(last.fw-last.w)/2+crop.dx,y0=last.fy+crop.dy,w2=last.w*r;
+    crop.dx=m.x-(m.x-x0)*r-last.fx-(last.fw-w2)/2;crop.dy=m.y-(m.y-y0)*r-last.fy;crop.s=ns;last={...last,w:w2,h:last.h*r}};
+  cv.addEventListener("pointerdown",e=>{if(th!=="black")return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(e));snap()});
+  cv.addEventListener("pointermove",e=>{if(th!=="black"||!pts.has(e.pointerId))return;pts.set(e.pointerId,pos(e));const p=[...pts.values()];
+    if(p.length>1){const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      crop.dx+=m.x-g0.m.x;crop.dy+=m.y-g0.m.y;zoomAt(m,d/g0.d)}
+    else{crop.dx+=p[0].x-g0.m.x;crop.dy+=p[0].y-g0.m.y}
+    snap();render()});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size)snap()};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{if(th!=="black")return;e.preventDefault();zoomAt(pos(e),Math.exp(-e.deltaY*.002));render()},{passive:false});
   const close=()=>{el.remove();if(url)URL.revokeObjectURL(url)};
   el.querySelector("#sx").onclick=close;
   const save=()=>{const a=document.createElement("a");a.href=url;a.download="gift-locker.png";document.body.appendChild(a);a.click();a.remove();toast(t("saveHint"))};
