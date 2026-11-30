@@ -31,9 +31,10 @@ header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:cen
 header{gap:14px}
 .hr{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600}
 .hr button{min-height:44px;color:var(--mute)}.hr button.on{color:var(--fg)}
-.cr{display:flex;margin-left:auto;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;min-height:44px;align-items:center;white-space:nowrap}
-.lg{display:none!important}#mk{order:1;margin-left:auto}.cr{order:2}#mk:not(.hide)~.cr{margin-left:0}
-.recv .cr{display:none}.home .brand{display:none}.home .lg{display:flex!important}
+#mk{margin-left:auto}#mk.hide+.lg{margin-left:auto}
+.home .brand{display:none}
+@container (max-height:230px){.addg{padding:0 6px}.addg span{display:none}}
+.foot{display:block;margin:10px auto -4px;padding:6px 10px;font-size:11px;font-weight:500;color:var(--mute);text-decoration:none;opacity:.8;flex:none}
 main{max-width:460px;margin:0 auto;padding:0 20px;text-align:center}
 .screen{height:calc(100svh - 56px);display:flex;flex-direction:column;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .screen>*{flex:none}
@@ -138,7 +139,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
   <clipPath id="cTop" clipPathUnits="userSpaceOnUse"><rect x="0" y="-60" width="300" height="212"/></clipPath>
   <clipPath id="cC"><rect x="-38" y="-48" width="76" height="96" rx="5"/></clipPath>
 </defs></svg>
-<header id="hd"><button class="brand" id="brand"></button><button id="mk" class="hide hr" style="font-size:13px;font-weight:600;color:var(--mute);min-height:44px"></button><div class="hr lg"><button data-l="ko">KR</button><button data-l="en">EN</button></div><a class="cr" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">© Studio WhyNot</a></header>
+<header id="hd"><button class="brand" id="brand"></button><button id="mk" class="hide hr" style="font-size:13px;font-weight:600;color:var(--mute);min-height:44px"></button><div class="hr lg"><button data-l="ko">KR</button><button data-l="en">EN</button></div></header>
 <main id="view"></main>
 <input type="file" id="file" accept="image/*" class="hide">
 <div id="toast" role="status"></div>
@@ -147,6 +148,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 // AdSense: fill in client ("ca-pub-…") to load the script for site review; add slot to show the ad box on the result screen.
 const ADS={client:"",slot:""};
 if(ADS.client){const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS.client;document.head.appendChild(sc)}
+const FOOT=`<a class="foot" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">© Studio WhyNot</a>`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T={
 ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열리는 기프티콘을 보내요",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
@@ -243,7 +245,7 @@ function landing(){
   V().innerHTML=`<section class="screen land fade"><h1>${t("h1")}</h1><p class="sub">${t("lede")}</p>
     <div class="tags">${MS.map(k=>`<button data-d="${k}">${t(k)}</button>`).join("")}</div>
     <div class="sw"><div class="stage" id="ls"></div></div><div class="cue" id="cue"></div><div id="dx"></div>
-    <button class="btn" id="go" style="margin-top:auto">${t("start")}</button></section>`;
+    <button class="btn" id="go" style="margin-top:auto">${t("start")}</button>${FOOT}</section>`;
   $$("[data-d]").forEach(b=>b.onclick=()=>runDemo(demo===b.dataset.d?null:b.dataset.d));
   $("#go").onclick=()=>{S.type=demo||S.type||"tap";go("/new")};
   runDemo(null);
@@ -302,7 +304,7 @@ let preview=null;
 function art(type){if(type==="type")return typeArt();if(type==="early"){const d=new Date(),m=d.getHours()*60+d.getMinutes();return scene("early",{cls:"sealed"+(inWin(m,S.start,S.end)?"":" sleep")})}return scene(type,{n:S.n,cls:"sealed"})}
 const inWin=(m,a,b)=>a<b?(m>=a&&m<b):(m>=a||m<b);
 function drawStage(){const st=$("#cs");if(!st)return;
-  st.innerHTML=art(S.type)+`<button class="addg${S.img?" has":""}" id="addg">${S.img?`<img src="${S.img}" alt="">${t("change")}`:`<i>+</i>${t("add")}`}</button>`;
+  st.innerHTML=art(S.type)+`<button class="addg${S.img?" has":""}" id="addg" aria-label="${t(S.img?"change":"add")}">${S.img?`<img src="${S.img}" alt=""><span>${t("change")}</span>`:`<i>+</i><span>${t("add")}</span>`}</button>`;
   if(S.type==="type")setPaper(st,S.text.slice(0,26),.32);
   $("#addg").onclick=()=>$("#file").click()}
 const txInfo=()=>`${t("tChars",{n:norm(S.text).length})} / 500 · ${est(norm(S.text).length,2)}`;
@@ -324,7 +326,7 @@ function compose(){
       ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}</div>
     <p class="err" id="err" style="margin-top:8px"></p>
     <button class="btn" id="lk" style="margin-top:auto">${t("lock")}</button>
-    <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div></section>`;
+    <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div>${FOOT}</section>`;
   drawStage();
   $$("#seg button").forEach(b=>b.onclick=()=>{if(S.type===b.dataset.k)return;S.type=b.dataset.k;compose()});
   $$("[data-v]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.v;compose()});
@@ -359,7 +361,7 @@ function resultView(){
     <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p><p class="cap">${t("ttl")}</p>${ADS.client&&ADS.slot?`<div class="adw"><ins class="adsbygoogle" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}"></ins></div>`:""}
     <div style="margin-top:auto;padding-top:18px"><button class="btn" id="sh">${t("send")}</button>
     <div class="link"><input id="ln" readonly value="${esc(url)}" aria-label="link"><button id="cp">${t("copy")}</button></div>
-    <button class="txt mute" id="rs" style="margin-top:8px">${t("again")}</button></div></section>`;
+    <button class="txt mute" id="rs" style="margin-top:8px">${t("again")}</button></div>${FOOT}</section>`;
   if(S.type==="type")setPaper(V(),"",0);
   $("#sh").onclick=async()=>{if(navigator.share){try{await navigator.share({title:t("brand"),text:t("shareText"),url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast(t("copied"))}catch(e){$("#ln").select()}}};
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast(t("copied"))}catch(e){$("#ln").select()}};
@@ -465,7 +467,6 @@ function route(){
   const p=location.pathname,m=p.match(/^\/g\/([a-z0-9]{6,20})\/?$/);
   $("#mk").classList.toggle("hide",!(m||p==="/preview"));
   $("#hd").classList.toggle("home",!m&&p!=="/preview"&&p!=="/new");
-  $("#hd").classList.toggle("recv",!!m||p==="/preview");
   if(m)return openGift(m[1]);
   if(p!=="/preview")G=null;
   if(p==="/preview")return openGift("preview");
