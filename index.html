@@ -74,7 +74,12 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .stack>*+*{margin-top:8px}
 .thumb{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;margin:6px 0 12px}.thumb img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .minis{display:flex;justify-content:center;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.minis button{min-height:40px}.minis i{font-style:normal}
-.plus{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:var(--fg);color:var(--inv);font-size:26px;font-weight:300;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none}
+.addg{position:absolute;left:50%;top:5%;transform:translateX(-50%);z-index:2;height:40px;padding:0 16px;border-radius:999px;background:var(--fg);color:var(--inv);font-size:14px;font-weight:650;display:flex;align-items:center;gap:7px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.addg i{font-style:normal;font-size:19px;font-weight:400;line-height:1;margin-top:-2px}
+.addg img{width:30px;height:30px;border-radius:50%;object-fit:cover;margin-left:-11px}
+.addg.has{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.08)}
+.cset{padding-top:6px;padding-bottom:14px}
+.cset textarea{word-break:keep-all}
 .err{color:var(--red);font-size:13px;margin:0}.err:empty{display:none}
 .link{display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:4px 4px 4px 18px;font-size:13px;margin-top:10px}
 .link input{flex:1;border:0;background:none;outline:none;color:var(--mute);height:40px;font-size:13px}
@@ -135,7 +140,7 @@ const T={
 ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미션 뒤에 잠가 보내요.",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
  early:"얼리버드",tap:"n번 탭",type:"깜지",
  dEarly:"아침 6시 전에만 열려요",dEarlyDo:"시간은 보내는 사람이 바꿀 수 있어요",dEarlyNo:"아침 6시 전에만 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
- put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",putSub:"상자를 눌러 기프티콘을 넣어요",how:"잠금 방식",
+ put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",add:"선물 넣기",needImg:"기프티콘을 먼저 넣어 주세요",how:"잠금 방식",
  descEarly:"정한 시간에만 열려요",descTap:"자물쇠를 정한 횟수만큼 두드려야 열려요",descType:"정한 문장을 손으로 쳐야 열려요",
  local:"받는 사람 현지 시간",times:"{n}번",est:"약 {v}",sec:"{n}초",min:"{n}분",
  defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",from:"보내는 사람",msg:"한마디",
@@ -150,7 +155,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
 en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a mission.",try:"Tap a mission to try it",start:"Get started",
  early:"Early bird",tap:"Tap ×N",type:"Copy out",
  dEarly:"Opens only before 6 AM",dEarlyDo:"The sender can change the time",dEarlyNo:"Opens only before 6 AM",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
- put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",putSub:"Tap the box to add your gift card",how:"Lock",
+ put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",add:"Add gift",needImg:"Add your gift card first",how:"Lock",
  descEarly:"Opens only at set hours",descTap:"Opens after a set number of taps",descType:"Opens after typing a sentence by hand",
  local:"Recipient's local time",times:"{n}",est:"~{v}",sec:"{n}s",min:"{n} min",
  defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",from:"From",msg:"Message",
@@ -228,7 +233,7 @@ function landing(){
     <div class="sw"><div class="stage" id="ls"></div></div><div class="cue" id="cue"></div><div id="dx"></div>
     <button class="btn" id="go" style="margin-top:auto">${t("start")}</button></section>`;
   $$("[data-d]").forEach(b=>b.onclick=()=>runDemo(demo===b.dataset.d?null:b.dataset.d));
-  $("#go").onclick=()=>go("/new");
+  $("#go").onclick=()=>{S.type=demo||S.type||"tap";go("/new")};
   runDemo(null);
 }
 function cue(a,b=""){$("#cue").innerHTML=`<b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:""}`}
@@ -282,8 +287,12 @@ function runDemo(k){
 /* ---------- compose (progressive) ---------- */
 const S={img:null,type:null,start:240,end:360,n:1000,text:"",textTouched:false,note:false,from:"",msg:"",id:null};
 let preview=null;
-function art(type){return type==="type"?typeArt():scene(type||"none",{n:S.n,cls:"sealed"})}
-function drawStage(){const st=$("#cs");if(!st)return;st.innerHTML=art(S.type)+(S.img?"":'<div class="plus">+</div>');if(S.type==="type")setPaper(st,S.text.slice(0,26),.32)}
+function art(type){if(type==="type")return typeArt();if(type==="early"){const d=new Date(),m=d.getHours()*60+d.getMinutes();return scene("early",{cls:"sealed"+(inWin(m,S.start,S.end)?"":" sleep")})}return scene(type,{n:S.n,cls:"sealed"})}
+const inWin=(m,a,b)=>a<b?(m>=a&&m<b):(m>=a||m<b);
+function drawStage(){const st=$("#cs");if(!st)return;
+  st.innerHTML=art(S.type)+`<button class="addg${S.img?" has":""}" id="addg">${S.img?`<img src="${S.img}" alt="">${t("change")}`:`<i>+</i>${t("add")}`}</button>`;
+  if(S.type==="type")setPaper(st,S.text.slice(0,26),.32);
+  $("#addg").onclick=()=>$("#file").click()}
 function settings(){
   if(S.type==="early")return `<div class="trow"><input class="time" type="time" id="tS" value="${hm(S.start)}" aria-label="start"><span class="mute">–</span><input class="time" type="time" id="tE" value="${hm(S.end)}" aria-label="end"></div><p class="cap">${t("local")}</p>`;
   if(S.type==="tap")return `<div class="chips">${[100,500,1000,3000,10000].map(v=>`<button data-v="${v}" class="${v===S.n?"on":""}">${t("times",{n:v.toLocaleString()})}${v===S.n?`<em>· ${est(v)}</em>`:""}</button>`).join("")}</div>`;
@@ -293,39 +302,39 @@ function settings(){
 function compose(){
   if(!S.textTouched)S.text=t("defText");
   if(S.id){resultView();return}
+  if(!MS.includes(S.type))S.type="tap";
   const desc={early:"descEarly",tap:"descTap",type:"descType"};
-  V().innerHTML=`<section class="screen"><h1 class="fade">${t("put")}</h1>
-    <div class="sw"><div class="stage" id="cs" role="button" tabindex="0" style="cursor:pointer"></div></div>
-    ${S.img?`<div class="fade"><button class="thumb" id="chg"><img src="${S.img}" alt="">${t("change")}</button><div class="chips" id="seg">${MS.map(k=>`<button data-k="${k}" class="${S.type===k?"on":""}">${t(k)}</button>`).join("")}</div>
-      ${S.type?`<div class="fade"><p class="desc">${t(desc[S.type])}</p>${settings()}
-        ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}
-        <button class="btn" id="lk" style="margin-top:12px">${t("lock")}</button>
-        <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div><p class="err" id="err"></p></div>`:`<p class="sub" style="margin:10px 0 6px">${t("pickLock")}</p>`}</div>`
-      :`<p class="sub" style="margin-bottom:12px">${t("putSub")}</p>`}</section>`;
+  V().innerHTML=`<section class="screen"><h1>${t("put")}</h1><p class="sub" id="cd">${t(desc[S.type])}</p>
+    <div class="tags" id="seg">${MS.map(k=>`<button data-k="${k}" class="${S.type===k?"on":""}">${t(k)}</button>`).join("")}</div>
+    <div class="sw"><div class="stage" id="cs"></div></div>
+    <div class="cset">${settings()}
+      ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}</div>
+    <p class="err" id="err" style="margin-top:8px"></p>
+    <button class="btn" id="lk" style="margin-top:auto">${t("lock")}</button>
+    <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div></section>`;
   drawStage();
-  const st=$("#cs");st.onclick=()=>{if(!S.img)$("#file").click()};st.style.cursor=S.img?"default":"pointer";const cg=$("#chg");if(cg)cg.onclick=()=>$("#file").click();st.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
-  $$("#seg button").forEach(b=>b.onclick=()=>{S.type=b.dataset.k;compose();setTimeout(()=>$("#lk")&&$("#lk").scrollIntoView({behavior:"smooth",block:"end"}),60)});
+  $$("#seg button").forEach(b=>b.onclick=()=>{if(S.type===b.dataset.k)return;S.type=b.dataset.k;compose()});
   $$("[data-v]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.v;compose()});
   const tx=$("#tx");if(tx)tx.oninput=e=>{S.text=e.target.value;S.textTouched=true;setPaper($("#cs"),S.text.slice(0,26),.32)};
   const rd=v=>{const[a,b]=(v||"0:0").split(":").map(Number);return a*60+b};
-  if($("#tS")){$("#tS").onchange=e=>S.start=rd(e.target.value);$("#tE").onchange=e=>S.end=rd(e.target.value)}
+  if($("#tS")){$("#tS").onchange=e=>{S.start=rd(e.target.value);drawStage()};$("#tE").onchange=e=>{S.end=rd(e.target.value);drawStage()}}
   const an=$("#addNote");if(an)an.onclick=()=>{S.note=true;compose();$("#from").focus()};
   if($("#from")){$("#from").oninput=e=>S.from=e.target.value;$("#msg").oninput=e=>S.msg=e.target.value}
-  const lk=$("#lk");if(lk)lk.onclick=lockIt;
-  const pv=$("#pv");if(pv)pv.onclick=()=>{const e=check();if(e){$("#err").textContent=t(e);return}preview={...payload(),img:S.img};go("/preview")};
+  $("#lk").onclick=lockIt;
+  $("#pv").onclick=()=>{const e=check();if(e){$("#err").textContent=t(e);if(e==="needImg")$("#file").click();return}preview={...payload(),img:S.img};go("/preview")};
 }
 $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#file").value="";
-  try{const first=!S.img;S.img=await shrink(f);compose();if(first)setTimeout(()=>$("#seg")&&$("#seg").scrollIntoView({behavior:"smooth",block:"center"}),120)}catch(err){toast(t("fail"))}};
+  try{S.img=await shrink(f);drawStage();const er=$("#err");if(er)er.textContent=""}catch(err){toast(t("fail"))}};
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{let max=1800,q=.9,out;const c=document.createElement("canvas"),x=c.getContext("2d");
     for(let i=0;i<6;i++){const s=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
       x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<2800000)break;max*=.8;q-=.05}
     URL.revokeObjectURL(url);res(out)};im.onerror=rej;im.src=url})}
-function check(){if(S.type==="early"&&S.start===S.end)return "needTime";if(S.type==="type"&&norm(S.text).length<2)return "needText";return ""}
+function check(){if(!S.img)return "needImg";if(S.type==="early"&&S.start===S.end)return "needTime";if(S.type==="type"&&norm(S.text).length<2)return "needText";return ""}
 function payload(){const g={type:S.type,from:S.from.trim().slice(0,20),msg:S.msg.trim().slice(0,80)};
   if(g.type==="early"){g.start=S.start;g.end=S.end}if(g.type==="tap")g.n=S.n;if(g.type==="type")g.text=norm(S.text).slice(0,200);return g}
 async function lockIt(){
-  const e=check();if(e){$("#err").textContent=t(e);return}
+  const e=check();if(e){$("#err").textContent=t(e);if(e==="needImg")$("#file").click();return}
   const b=$("#lk");b.disabled=true;b.textContent=t("locking");
   try{const {id}=await api("/api/create",{...payload(),img:S.img});S.id=id;
     const svg=$("#cs svg");if(svg){svg.classList.remove("ajar");svg.classList.add("sealed")}await sleep(650);resultView();scrollTo({top:0,behavior:"smooth"})}
