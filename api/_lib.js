@@ -25,17 +25,19 @@ export async function getMeta(id) {
   return r.ok ? r.json() : null;
 }
 
-// The recipient's local hour, from Vercel's IP timezone header (falls back to the browser's zone).
-export function localHour(req, fallbackTz) {
+// The recipient's local minute of day, from Vercel's IP timezone header (falls back to the browser's zone).
+export function localMinutes(req, fallbackTz) {
   const zones = [req.headers["x-vercel-ip-timezone"], fallbackTz, "Asia/Seoul"];
   for (const timeZone of zones) {
     if (!timeZone) continue;
     try {
-      const h = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" }).format(new Date());
-      return parseInt(h, 10) % 24;
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+      const get = (t) => parseInt(parts.find((p) => p.type === t).value, 10);
+      return (get("hour") % 24) * 60 + get("minute");
     } catch {}
   }
-  return new Date().getUTCHours();
+  const d = new Date();
+  return d.getUTCHours() * 60 + d.getUTCMinutes();
 }
 
 export function haversine(a, b, c, d) {
@@ -44,3 +46,5 @@ export function haversine(a, b, c, d) {
   const h = Math.sin(x / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(y / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+
+export const inWindow = (m, start, end) => (start < end ? m >= start && m < end : m >= start || m < end);

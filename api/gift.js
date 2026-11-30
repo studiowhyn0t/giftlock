@@ -6,7 +6,8 @@ export default async function handler(req, res) {
     const g = await getMeta(String(req.query.id || ""));
     if (!g) return send(res, 404, { error: "not_found" });
     const { type, from, msg, n, text, hint, r } = g;
-    return send(res, 200, { type, from, msg, n, text, hint, r });
+    const start = g.start ?? 240, end = g.end ?? 540;
+    return send(res, 200, { type, from, msg, n, text, hint, r, ...(type === "early" ? { start, end } : {}) });
   } catch (e) {
     console.error(e);
     return send(res, 500, { error: "store" });

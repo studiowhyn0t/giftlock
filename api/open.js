@@ -1,4 +1,4 @@
-import { getMeta, send, body, norm, localHour, haversine } from "./_lib.js";
+import { getMeta, send, body, norm, localMinutes, inWindow, haversine } from "./_lib.js";
 
 // Checks the mission on the server and only then hands out the image URL.
 export default async function handler(req, res) {
@@ -9,22 +9,22 @@ export default async function handler(req, res) {
   if (!g) return send(res, 404, { error: "not_found" });
 
   const pass = () => send(res, 200, { ok: true, img: g.img });
-  const nope = (extra) => send(res, 200, { ok: false, ...extra });
+  const nope = (code, extra) => send(res, 200, { ok: false, code, ...extra });
 
   switch (g.type) {
     case "early": {
-      const h = localHour(req, b.tz);
-      return h >= 4 && h < 9 ? pass() : nope({ msg: "아직 새가 자고 있어요. 아침 4시~9시에 다시 와 주세요." });
+      const m = localMinutes(req, b.tz);
+      return inWindow(m, g.start ?? 240, g.end ?? 540) ? pass() : nope("asleep");
     }
     case "tap":
-      return Number(b.count) >= g.n ? pass() : nope({ msg: "아직 덜 두드렸어요." });
+      return Number(b.count) >= g.n ? pass() : nope("count");
     case "type":
-      return norm(b.text) === g.text ? pass() : nope({ msg: "문장이 조금 달라요." });
+      return norm(b.text) === g.text ? pass() : nope("text");
     case "place": {
       const lat = Number(b.lat), lng = Number(b.lng);
-      if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return nope({ msg: "좌표를 확인해 주세요." });
+      if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return nope("coords");
       const d = haversine(lat, lng, g.lat, g.lng);
-      return d <= g.r ? pass() : nope({ dist: Math.round(d) });
+      return d <= g.r ? pass() : nope("far", { dist: Math.round(d) });
     }
     default:
       return send(res, 400, { error: "type" });
