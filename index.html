@@ -80,6 +80,8 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .addg{position:absolute;left:72%;top:66%;transform:translate(-30%,-50%);z-index:2;height:38px;padding:0 14px 0 6px;border-radius:999px;background:var(--bg);color:var(--fg);font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px;white-space:nowrap;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.10)}
 .addg i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:18px;font-weight:500;line-height:1}
 .addg img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.tyIn{text-align:left;margin-top:8px}.prog{height:3px;border-radius:2px;background:var(--soft);margin:10px auto 0;width:120px;overflow:hidden}.prog i{display:block;height:100%;background:var(--fg);transition:width .3s}
+#tx{height:96px;overflow-y:auto}
 .cset{padding-top:6px;padding-bottom:14px}
 .cset textarea{word-break:keep-all}
 .err{color:var(--red);font-size:13px;margin:0}.err:empty{display:none}
@@ -90,7 +92,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .from{font-size:12px;font-weight:650;color:var(--mute);letter-spacing:.04em;margin-top:20px;min-height:18px}
 .line{font-size:15px;margin:4px 0 12px}
 .big{font-size:44px;font-weight:780;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
-.target{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.target{background:var(--soft);border-radius:14px;padding:10px 14px;min-height:73px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 .target .done{color:var(--mute)}.target .bad{color:var(--red);text-decoration:underline}.target .cur{box-shadow:inset 0 -2px 0 var(--fg)}
 #reveal img{width:100%;border-radius:14px;display:block}
 .msg{margin:16px 0 0;font-size:15px}.msg b{font-weight:650}
@@ -145,7 +147,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
  put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",add:"선물 넣기",needImg:"기프티콘을 먼저 넣어 주세요",how:"잠금 방식",
  descEarly:"정한 시간에만 열려요",descTap:"자물쇠를 정한 횟수만큼 두드려야 열려요",descType:"정한 문장을 손으로 쳐야 열려요",
  local:"받는 사람 현지 시간",times:"{n}번",est:"약 {v}",sec:"{n}초",min:"{n}분",
- defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",from:"보내는 사람",msg:"한마디",
+ tChars:"{n}자",defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",from:"보내는 사람",msg:"한마디",
  lock:"잠그고 링크 만들기",locking:"잠그는 중…",preview:"미리보기",locked:"잠겼어요.",send:"카톡·메시지로 보내기",copy:"복사",copied:"복사했어요",again:"처음으로",
  needText:"따라 칠 문장을 적어 주세요",needTime:"시작과 끝 시간이 같아요",tooBig:"이미지가 너무 커요",fail:"잠시 뒤에 다시 해 주세요",
  make:"나도 보내기",giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",net:"연결이 불안정해요",
@@ -160,7 +162,7 @@ en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a missio
  put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",add:"Add gift",needImg:"Add your gift card first",how:"Lock",
  descEarly:"Opens only at set hours",descTap:"Opens after a set number of taps",descType:"Opens after typing a sentence by hand",
  local:"Recipient's local time",times:"{n}",est:"~{v}",sec:"{n}s",min:"{n} min",
- defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",from:"From",msg:"Message",
+ tChars:"{n} chars",defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",from:"From",msg:"Message",
  lock:"Lock & get link",locking:"Locking…",preview:"Preview",locked:"Locked.",send:"Send link",copy:"Copy",copied:"Copied",again:"Start over",
  needText:"Write the sentence",needTime:"Start and end can't match",tooBig:"Image is too large",fail:"Something went wrong. Try again.",
  make:"Send one",giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",net:"Connection problem",
@@ -181,7 +183,7 @@ const V=()=>$("#view");
 function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
 async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"error"),{status:r.status});return j}
-const est=n=>{const s=Math.round(n/5);return t("est",{v:s<60?t("sec",{n:s}):t("min",{n:Math.round(s/60)})})};
+const est=(n,r=5)=>{const s=Math.max(1,Math.round(n/r));return t("est",{v:s<60?t("sec",{n:s}):t("min",{n:Math.round(s/60)})})};
 const R1="#E5322B",Y1="#FFC700",K1="#111";
 const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="5" fill="#000" opacity=".07"/>`;
 const bow=`<path d="M150 119 C140 101 117 93 113 105 C110 115 129 121 150 119Z" fill="${K1}"/><path d="M150 119 C160 101 183 93 187 105 C190 115 171 121 150 119Z" fill="${K1}"/><rect x="144" y="112" width="12" height="9" rx="3" fill="${K1}"/>`;
@@ -295,10 +297,11 @@ function drawStage(){const st=$("#cs");if(!st)return;
   st.innerHTML=art(S.type)+`<button class="addg${S.img?" has":""}" id="addg">${S.img?`<img src="${S.img}" alt="">${t("change")}`:`<i>+</i>${t("add")}`}</button>`;
   if(S.type==="type")setPaper(st,S.text.slice(0,26),.32);
   $("#addg").onclick=()=>$("#file").click()}
+const txInfo=()=>`${t("tChars",{n:norm(S.text).length})} / 500 · ${est(norm(S.text).length,2)}`;
 function settings(){
   if(S.type==="early")return `<div class="trow"><input class="time" type="time" id="tS" value="${hm(S.start)}" aria-label="start"><span class="mute">–</span><input class="time" type="time" id="tE" value="${hm(S.end)}" aria-label="end"></div><p class="cap">${t("local")}</p>`;
   if(S.type==="tap")return `<div class="chips">${[100,500,1000,3000,10000].map(v=>`<button data-v="${v}" class="${v===S.n?"on":""}">${t("times",{n:v.toLocaleString()})}${v===S.n?`<em>· ${est(v)}</em>`:""}</button>`).join("")}</div>`;
-  if(S.type==="type")return `<textarea id="tx" maxlength="200" rows="2" aria-label="text">${esc(S.text)}</textarea>`;
+  if(S.type==="type")return `<textarea id="tx" maxlength="500" aria-label="text">${esc(S.text)}</textarea><p class="cap" id="txc">${txInfo()}</p>`;
   return "";
 }
 function compose(){
@@ -317,7 +320,7 @@ function compose(){
   drawStage();
   $$("#seg button").forEach(b=>b.onclick=()=>{if(S.type===b.dataset.k)return;S.type=b.dataset.k;compose()});
   $$("[data-v]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.v;compose()});
-  const tx=$("#tx");if(tx)tx.oninput=e=>{S.text=e.target.value;S.textTouched=true;setPaper($("#cs"),S.text.slice(0,26),.32)};
+  const tx=$("#tx");if(tx)tx.oninput=e=>{S.text=e.target.value;S.textTouched=true;$("#txc").textContent=txInfo();setPaper($("#cs"),S.text.slice(0,26),.32)};
   const rd=v=>{const[a,b]=(v||"0:0").split(":").map(Number);return a*60+b};
   if($("#tS")){$("#tS").onchange=e=>{S.start=rd(e.target.value);drawStage()};$("#tE").onchange=e=>{S.end=rd(e.target.value);drawStage()}}
   const an=$("#addNote");if(an)an.onclick=()=>{S.note=true;compose();$("#from").focus()};
@@ -334,7 +337,7 @@ function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectU
     URL.revokeObjectURL(url);res(out)};im.onerror=rej;im.src=url})}
 function check(){if(!S.img)return "needImg";if(S.type==="early"&&S.start===S.end)return "needTime";if(S.type==="type"&&norm(S.text).length<2)return "needText";return ""}
 function payload(){const g={type:S.type,from:S.from.trim().slice(0,20),msg:S.msg.trim().slice(0,80)};
-  if(g.type==="early"){g.start=S.start;g.end=S.end}if(g.type==="tap")g.n=S.n;if(g.type==="type")g.text=norm(S.text).slice(0,200);return g}
+  if(g.type==="early"){g.start=S.start;g.end=S.end}if(g.type==="tap")g.n=S.n;if(g.type==="type")g.text=norm(S.text).slice(0,500);return g}
 async function lockIt(){
   const e=check();if(e){$("#err").textContent=t(e);if(e==="needImg")$("#file").click();return}
   const b=$("#lk");b.disabled=true;b.textContent=t("locking");
@@ -413,17 +416,34 @@ function rTap(){
   st.style.touchAction="manipulation";st.style.userSelect="none";st.style.cursor="pointer";st.onpointerdown=hit;$("#tb").onclick=()=>hit();
   if(left===0)done();
 }
+function chunks(s,max=26){const out=[];let cur="";
+  for(let w of s.split(" ")){while(w.length>max){if(cur){out.push(cur);cur=""}out.push(w.slice(0,max));w=w.slice(max)}
+    if(!w)continue;if(cur&&(cur.length+1+w.length)>max){out.push(cur);cur=w}else cur=cur?cur+" "+w:w}
+  if(cur)out.push(cur);return out.length?out:[s]}
 function rType(){
-  const target=norm(G.text||""),st=$("#rStage");
-  P().innerHTML=`<p class="line">${t("yLine")}</p><div class="target" id="tg"></div><textarea id="ty" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${t("yPh")}" style="margin-top:8px;text-align:left"></textarea>${skip()}`;bindSkip();
+  const target=norm(G.text||""),st=$("#rStage"),C=chunks(target);let i=0,base=0;
+  P().innerHTML=`<p class="line">${t("yLine")}</p><div class="target" id="tg"></div>
+    <input class="field tyIn" id="ty" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${t("yPh")}" enterkeyhint="next">
+    ${C.length>1?`<div class="prog"><i id="pg"></i></div><p class="cap" id="tp" style="margin-top:6px"></p>`:""}${skip()}`;bindSkip();
   const ta=$("#ty");let prev="",comp=false,sent=false;
-  const draw=async()=>{const v=norm(ta.value),c=comp?v.slice(0,-1):v;let ok=0;while(ok<c.length&&c[ok]===target[ok])ok++;const at=Math.max(ok,c.length);
-    $("#tg").innerHTML=`<span class="done">${esc(target.slice(0,ok))}</span>${c.length>ok?`<span class="bad">${esc(target.slice(ok,c.length)||" ")}</span>`:""}<span class="cur">${esc(target.slice(at,at+1))}</span>${esc(target.slice(at+1))}`;
-    setPaper(st,ta.value,Math.min(1,ok/target.length));
-    if(!comp&&v===target&&!sent){sent=true;ta.disabled=true;const r=await attempt({text:v});if(!r.ok){sent=false;ta.disabled=false}}};
+  const typed=()=>C.slice(0,i).join(" ");
+  const finish=async()=>{if(sent)return;sent=true;ta.disabled=true;setPaper(st,target.slice(-40),1);const r=await attempt({text:target});if(!r.ok){sent=false;ta.disabled=false}};
+  const setVal=v=>{ta.value=v;prev=v};
+  const draw=()=>{
+    const cur=C[i],raw=ta.value.replace(/\s+/g," ").replace(/^ /,""),c=comp?raw.slice(0,-1):raw;
+    if(raw.startsWith(cur)&&(raw.length>cur.length||!comp||i===C.length-1)){
+      const rest=raw.slice(cur.length).replace(/^ /,"");base+=cur.length+1;i++;
+      if(i>=C.length){if(comp)ta.blur();setTimeout(()=>setVal(""),0);finish();return}
+      if(comp){ta.blur();setTimeout(()=>{setVal(rest);ta.focus();draw()},0);return}
+      setVal(rest);return draw()}
+    let ok=0;while(ok<c.length&&c[ok]===cur[ok])ok++;const at=Math.max(ok,c.length);
+    $("#tg").innerHTML=`<span><span class="done">${esc(cur.slice(0,ok))}</span>${c.length>ok?`<span class="bad">${esc(cur.slice(ok,c.length)||" ")}</span>`:""}<span class="cur">${esc(cur.slice(at,at+1))}</span>${esc(cur.slice(at+1))}</span>`;
+    if($("#pg")){$("#pg").style.width=(100*(base+ok)/target.length)+"%";$("#tp").textContent=`${i+1} / ${C.length}`}
+    setPaper(st,(typed()+" "+c).trim().slice(-40),Math.min(1,(base+ok)/target.length))};
   const nope=e=>{e.preventDefault();toast(t("noPaste"))};
   ta.addEventListener("paste",nope);ta.addEventListener("drop",nope);
   ta.addEventListener("beforeinput",e=>{if(/insertFromPaste|insertFromDrop|insertFromYank|insertReplacementText/.test(e.inputType))nope(e)});
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
   ta.addEventListener("compositionstart",()=>comp=true);ta.addEventListener("compositionend",()=>{comp=false;draw()});
   ta.addEventListener("input",e=>{if(!e.isComposing&&ta.value.length-prev.length>3){ta.value=prev;nope(e);return}prev=ta.value;draw()});
   draw();

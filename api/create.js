@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   } else if (b.type === "tap") {
     meta.n = Math.max(1, Math.min(99999, parseInt(b.n, 10) || 0));
   } else if (b.type === "type") {
-    meta.text = norm(b.text).slice(0, 200);
+    meta.text = norm(b.text).slice(0, 500);
     if (meta.text.length < 2) return send(res, 400, { error: "text" });
   }
 
