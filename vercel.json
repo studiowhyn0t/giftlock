@@ -1,6 +1,16 @@
 {
   "rewrites": [
-    { "source": "/g/:id", "destination": "/index.html" },
-    { "source": "/preview", "destination": "/index.html" }
+    {
+      "source": "/g/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/preview",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/options",
+      "destination": "/options.html"
+    }
   ]
 }
