@@ -1,5 +1,5 @@
 import { put } from "@vercel/blob";
-import { rand, send, body, norm } from "./_lib.js";
+import { rand, send, body, norm, metaPath, NEW_ID_LEN } from "./_lib.js";
 
 const TYPES = ["early", "tap", "type"];
 
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(b.img || "");
   if (!m) return send(res, 400, { error: "img" });
   const buf = Buffer.from(m[2], "base64");
-  if (buf.length > 3_200_000) return send(res, 413, { error: "too_big" });
+  if (buf.length > 1_600_000) return send(res, 413, { error: "too_big" });
 
   const meta = { type: b.type, from: norm(b.from).slice(0, 20), msg: norm(b.msg).slice(0, 80), created: Date.now() };
   if (b.type === "early") {
@@ -27,12 +27,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const id = rand(10);
+    const id = rand(NEW_ID_LEN);
     const img = await put(`img/${id}-${rand(24)}.${m[1] === "jpeg" ? "jpg" : m[1]}`, buf, {
       access: "public", contentType: `image/${m[1]}`, addRandomSuffix: false,
     });
     meta.img = img.url;
-    await put(`gift/${id}-${rand(24)}.json`, JSON.stringify(meta), {
+    await put(metaPath(id), JSON.stringify(meta), {
       access: "public", contentType: "application/json", addRandomSuffix: false,
     });
     return send(res, 200, { id });

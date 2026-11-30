@@ -150,7 +150,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
  tChars:"{n}자",defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",from:"보내는 사람",msg:"한마디",
  lock:"잠그고 링크 만들기",locking:"잠그는 중…",preview:"미리보기",locked:"잠겼어요.",send:"카톡·메시지로 보내기",copy:"복사",copied:"복사했어요",again:"처음으로",
  needText:"따라 칠 문장을 적어 주세요",needTime:"시작과 끝 시간이 같아요",tooBig:"이미지가 너무 커요",fail:"잠시 뒤에 다시 해 주세요",
- make:"나도 보내기",giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",net:"연결이 불안정해요",
+ make:"나도 보내기",giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",gone:"기간이 지나 사라진 선물이에요",ttl:"링크는 30일 동안 열려요",net:"연결이 불안정해요",
  eLine:"{a} – {b} 사이에만 열려요",wake:"열쇠 가져와",sleepIn:"{h}시간 {m}분 뒤에 깨요",
  tLine:"자물쇠를 {n}번 두드리세요",tapBtn:"톡",
  yLine:"그대로 따라 치세요. 붙여넣기 금지.",yPh:"여기에 입력",noPaste:"붙여넣기 금지",
@@ -165,7 +165,7 @@ en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a missio
  tChars:"{n} chars",defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",from:"From",msg:"Message",
  lock:"Lock & get link",locking:"Locking…",preview:"Preview",locked:"Locked.",send:"Send link",copy:"Copy",copied:"Copied",again:"Start over",
  needText:"Write the sentence",needTime:"Start and end can't match",tooBig:"Image is too large",fail:"Something went wrong. Try again.",
- make:"Send one",giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",net:"Connection problem",
+ make:"Send one",giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",gone:"This gift has expired",ttl:"The link works for 30 days",net:"Connection problem",
  eLine:"Opens only between {a} and {b}",wake:"Bring the key",sleepIn:"Wakes in {h}h {m}m",
  tLine:"Tap the lock {n} times",tapBtn:"Tap",
  yLine:"Type it exactly. No pasting.",yPh:"Type here",noPaste:"No pasting",
@@ -331,9 +331,9 @@ function compose(){
 $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#file").value="";
   try{S.img=await shrink(f);drawStage();const er=$("#err");if(er)er.textContent=""}catch(err){toast(t("fail"))}};
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{let max=1800,q=.9,out;const c=document.createElement("canvas"),x=c.getContext("2d");
+  im.onload=()=>{let max=1400,q=.85,out;const c=document.createElement("canvas"),x=c.getContext("2d");
     for(let i=0;i<6;i++){const s=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-      x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<2800000)break;max*=.8;q-=.05}
+      x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<1200000)break;max*=.8;q-=.05}
     URL.revokeObjectURL(url);res(out)};im.onerror=rej;im.src=url})}
 function check(){if(!S.img)return "needImg";if(S.type==="early"&&S.start===S.end)return "needTime";if(S.type==="type"&&norm(S.text).length<2)return "needText";return ""}
 function payload(){const g={type:S.type,from:S.from.trim().slice(0,20),msg:S.msg.trim().slice(0,80)};
@@ -348,7 +348,7 @@ async function lockIt(){
 function resultView(){
   const url=location.origin+"/g/"+S.id,info=S.type==="tap"?` · ${t("times",{n:S.n.toLocaleString()})}`:S.type==="early"?` · ${hm(S.start)}–${hm(S.end)}`:"";
   V().innerHTML=`<section class="screen fade"><div class="sw" style="margin-top:12px"><div class="stage">${art(S.type)}</div></div>
-    <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p>
+    <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p><p class="cap">${t("ttl")}</p>
     <div style="margin-top:auto;padding-top:18px"><button class="btn" id="sh">${t("send")}</button>
     <div class="link"><input id="ln" readonly value="${esc(url)}" aria-label="link"><button id="cp">${t("copy")}</button></div>
     <button class="txt mute" id="rs" style="margin-top:8px">${t("again")}</button></div></section>`;
@@ -364,7 +364,7 @@ async function openGift(id){
   clearInterval(timer);GID=id;won=false;G=null;
   V().innerHTML=`<section class="screen"><div class="from" id="rFrom"></div><h1 id="rTitle" style="margin-top:6px">${t("loading")}</h1><div class="sw" id="rSw"><div class="stage" id="rStage"></div></div><div id="rPanel"></div></section>`;
   if(id==="preview"){if(!preview){go("/");return}G=preview;startRecv();return}
-  try{G=await api("/api/gift?id="+id);startRecv()}catch(e){$("#rTitle").textContent=t(e.status===404?"notFound":"net")}
+  try{G=await api("/api/gift?id="+id);startRecv()}catch(e){$("#rTitle").textContent=t(e.status===404?"notFound":e.status===410?"gone":"net")}
 }
 function startRecv(){
   clearInterval(timer);

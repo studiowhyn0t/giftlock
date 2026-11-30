@@ -1,4 +1,4 @@
-import { getMeta, send, body, norm, localMinutes, inWindow } from "./_lib.js";
+import { getMeta, expired, send, body, norm, localMinutes, inWindow } from "./_lib.js";
 
 // Checks the mission on the server and only then hands out the image URL.
 export default async function handler(req, res) {
@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   let g;
   try { g = await getMeta(String(b.id || "")); } catch (e) { console.error(e); return send(res, 500, { error: "store" }); }
   if (!g) return send(res, 404, { error: "not_found" });
+  if (expired(g)) return send(res, 410, { error: "expired" });
 
   const pass = () => send(res, 200, { ok: true, img: g.img });
   const nope = (code, extra) => send(res, 200, { ok: false, code, ...extra });

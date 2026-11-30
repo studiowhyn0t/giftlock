@@ -20,5 +20,11 @@
       "source": "/landing",
       "destination": "/landing.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "17 18 * * *"
+    }
   ]
 }

@@ -1,10 +1,12 @@
-import { list } from "@vercel/blob";
-import { randomBytes } from "node:crypto";
+import { head, list } from "@vercel/blob";
+import { randomBytes, createHmac } from "node:crypto";
 
 const ALPHA = "abcdefghijkmnpqrstuvwxyz23456789";
 export const rand = (n) => Array.from(randomBytes(n), (b) => ALPHA[b % 32]).join("");
 export const ID_RE = /^[a-z0-9]{6,20}$/;
 export const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+export const TTL_DAYS = 30;
+export const TTL_MS = TTL_DAYS * 864e5;
 
 export function send(res, code, obj) {
   res.setHeader("cache-control", "no-store");
@@ -16,14 +18,38 @@ export function body(req) {
   return req.body || {};
 }
 
-// Gift metadata lives at gift/<id>-<secret>.json, so its URL can't be guessed.
+// New gifts: gift/<id>-<hmac>.json. The server can compute the path without a
+// list() call (an expensive Blob operation), and nobody else can guess it.
+const KEY = () => process.env.GIFT_SECRET || process.env.BLOB_READ_WRITE_TOKEN || "";
+export const metaPath = (id) => `gift/${id}-${createHmac("sha256", KEY()).update(id).digest("hex").slice(0, 32)}.json`;
+const storeBase = () => {
+  const id = (process.env.BLOB_READ_WRITE_TOKEN || "").split("_")[3];
+  return id ? `https://${id.toLowerCase()}.public.blob.vercel-storage.com/` : null;
+};
+export const NEW_ID_LEN = 11;
+
 export async function getMeta(id) {
   if (!ID_RE.test(id || "")) return null;
+  if (id.length === NEW_ID_LEN) {
+    const path = metaPath(id), base = storeBase();
+    let url = base && base + path;
+    let r = url ? await fetch(url) : null;
+    if (!r || !r.ok) {
+      // Fallback if the store URL guess is off: head() is a cheap Blob operation.
+      try { url = (await head(path)).url; } catch { return null; }
+      r = await fetch(url);
+    }
+    return r.ok ? r.json() : null;
+  }
+  // Older gifts (10-char ids) used a random suffix and need list().
+  if (id.length !== 10) return null;
   const { blobs } = await list({ prefix: `gift/${id}-`, limit: 1 });
   if (!blobs.length) return null;
   const r = await fetch(blobs[0].url, { cache: "no-store" });
   return r.ok ? r.json() : null;
 }
+
+export const expired = (g) => !!g.created && Date.now() - g.created > TTL_MS;
 
 // The recipient's local minute of day, from Vercel's IP timezone header (falls back to the browser's zone).
 export function localMinutes(req, fallbackTz) {
