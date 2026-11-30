@@ -86,7 +86,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .addg i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:18px;font-weight:500;line-height:1}
 .addg img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 .tyIn{text-align:left;margin-top:8px}.prog{height:3px;border-radius:2px;background:var(--soft);margin:10px auto 0;width:120px;overflow:hidden}.prog i{display:block;height:100%;background:var(--fg);transition:width .3s}
-#tx{height:96px;overflow-y:auto}
+#tx{height:76px;overflow-y:auto}
 .adw{margin:14px 0 0;min-height:0}.adw ins{display:block;width:100%;height:100px}.adw:has(ins[data-ad-status="unfilled"]){display:none}
 .cset{padding-top:6px;height:130px}.cset.open{height:auto;padding-bottom:12px}
 .cset textarea{word-break:keep-all}
@@ -157,7 +157,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열
  put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",add:"선물 넣기",needImg:"기프티콘을 먼저 넣어 주세요",how:"잠금 방식",
  descEarly:"정한 시간에만 열려요",descTap:"자물쇠를 정한 횟수만큼 두드려야 열려요",descType:"정한 문장을 손으로 쳐야 열려요",
  local:"받는 사람 현지 시간",times:"{n}번",est:"약 {v}",sec:"{n}초",min:"{n}분",
- tChars:"{n}자",defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",from:"보내는 사람",msg:"한마디",
+ tChars:"{n}자",defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",rmNote:"한마디 빼기",from:"보내는 사람",msg:"한마디",
  lock:"잠그고 링크 만들기",locking:"잠그는 중…",preview:"미리보기",locked:"잠겼어요.",send:"카톡·메시지로 보내기",copy:"복사",copied:"복사했어요",again:"처음으로",
  needText:"따라 칠 문장을 적어 주세요",needTime:"시작과 끝 시간이 같아요",tooBig:"이미지가 너무 커요",fail:"잠시 뒤에 다시 해 주세요",
  make:"나도 보내기",giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",gone:"기간이 지나 사라진 선물이에요",ttl:"링크는 30일 동안 열려요",net:"연결이 불안정해요",
@@ -172,7 +172,7 @@ en:{brand:"Not so fast",h1:"Not so fast.",lede:"Send a gift card that only opens
  put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",add:"Add gift",needImg:"Add your gift card first",how:"Lock",
  descEarly:"Opens only at set hours",descTap:"Opens after a set number of taps",descType:"Opens after typing a sentence by hand",
  local:"Recipient's local time",times:"{n}",est:"~{v}",sec:"{n}s",min:"{n} min",
- tChars:"{n} chars",defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",from:"From",msg:"Message",
+ tChars:"{n} chars",defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",rmNote:"Remove note",from:"From",msg:"Message",
  lock:"Lock & get link",locking:"Locking…",preview:"Preview",locked:"Locked.",send:"Send link",copy:"Copy",copied:"Copied",again:"Start over",
  needText:"Write the sentence",needTime:"Start and end can't match",tooBig:"Image is too large",fail:"Something went wrong. Try again.",
  make:"Send one",giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",gone:"This gift has expired",ttl:"The link works for 30 days",net:"Connection problem",
@@ -327,13 +327,14 @@ function compose(){
     <div class="cset${S.note?" open":""}">${settings()}
       ${S.note?`<div class="stack" style="margin-top:8px"><input class="field" id="from" maxlength="20" placeholder="${t("from")}" value="${esc(S.from)}"><input class="field" id="msg" maxlength="80" placeholder="${t("msg")}" value="${esc(S.msg)}"></div>`:""}<p class="err" id="err" style="margin-top:6px"></p></div>
     <button class="btn" id="lk" style="margin-top:auto">${t("lock")}</button>
-    <div class="minis">${S.note?"":`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div>${FOOT}</section>`;
+    <div class="minis">${S.note?`<button id="rmNote">${t("rmNote")}</button><i>·</i>`:`<button id="addNote">${t("addNote")}</button><i>·</i>`}<button id="pv">${t("preview")}</button></div>${FOOT}</section>`;
   drawStage();
   $$("#seg button").forEach(b=>b.onclick=()=>{if(S.type===b.dataset.k)return;S.type=b.dataset.k;compose()});
   $$("[data-v]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.v;compose()});
   const tx=$("#tx");if(tx)tx.oninput=e=>{S.text=e.target.value;S.textTouched=true;$("#txc").textContent=txInfo();setPaper($("#cs"),S.text.slice(0,26),.32)};
   const rd=v=>{const[a,b]=(v||"0:0").split(":").map(Number);return a*60+b};
   if($("#tS")){$("#tS").onchange=e=>{S.start=rd(e.target.value);drawStage()};$("#tE").onchange=e=>{S.end=rd(e.target.value);drawStage()}}
+  const rn=$("#rmNote");if(rn)rn.onclick=()=>{S.note=false;S.from="";S.msg="";compose()};
   const an=$("#addNote");if(an)an.onclick=()=>{S.note=true;compose();$("#from").focus()};
   if($("#from")){$("#from").oninput=e=>S.from=e.target.value;$("#msg").oninput=e=>S.msg=e.target.value}
   $("#lk").onclick=lockIt;
