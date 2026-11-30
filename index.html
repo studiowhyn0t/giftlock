@@ -45,12 +45,17 @@ h1{font-size:clamp(30px,8vw,40px);line-height:1.1;letter-spacing:-.05em;font-wei
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 /* landing */
 .land .stage{width:min(330px,82vw,46svh);margin:auto}
-.tags{display:flex;gap:8px;justify-content:center;margin:8px 0 18px}
+.tags{display:flex;gap:8px;justify-content:center;margin:18px 0 0}
 .tags button{height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:650;background:var(--soft);transition:background .2s,color .2s}
 .tags button.on{background:var(--fg);color:var(--inv)}
 .cue{min-height:44px;font-size:15px;font-weight:600;letter-spacing:-.02em;display:flex;flex-direction:column;justify-content:center}
 .cue small{font-size:12px;font-weight:500;color:var(--mute)}
-.demoIn{width:min(240px,70%);margin:0 auto 8px;height:44px;border:0;border-radius:999px;background:var(--soft);text-align:center;font-size:16px;outline:none}
+.gcard{position:absolute;left:50%;top:4%;width:38%;transform:translate(-50%,40%) scale(.5);opacity:0;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s;filter:drop-shadow(0 10px 20px rgba(0,0,0,.18));pointer-events:none}
+.gcard.tw{top:0;width:33%}
+.gcard.show{transform:translate(-50%,0) scale(1);opacity:1}
+.gcard svg,.paper svg{display:block;width:100%;height:auto}
+.cue b{font-weight:650;font-size:15px;line-height:1.45;word-break:keep-all}
+.demoIn{width:min(340px,100%);margin:0 auto 8px;height:44px;border:0;border-radius:999px;background:var(--soft);text-align:center;font-size:16px;outline:none}
 /* compose */
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .chips button{height:40px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s}
@@ -126,7 +131,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T={
 ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미션 뒤에 잠가 보내요.",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
  early:"얼리버드",tap:"n번 탭",type:"깜지",
- dEarly:"정한 시간에만 열려요",dEarlyDo:"상자를 눌러 아침으로",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"'고마워'를 쳐 보세요",dTypeWord:"고마워",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
+ dEarly:"아침 5시–9시에만 열려요",dEarlyDo:"상자를 눌러 깨워 보세요",dEarlyNo:"아직 아침이 아니라 안 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
  put:"선물을 넣어 주세요",putSub:"상자를 눌러 기프티콘 이미지를 골라요",how:"잠금 방식",
  descEarly:"정한 시간에만 열려요",descTap:"자물쇠를 정한 횟수만큼 두드려야 열려요",descType:"정한 문장을 손으로 쳐야 열려요",
  local:"받는 사람 현지 시간",times:"{n}번",est:"약 {v}",sec:"{n}초",min:"{n}분",
@@ -141,7 +146,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
  asleep:"아직 시간이 아니에요",count:"아직 덜 두드렸어요",text:"문장이 달라요",shareText:"그냥은 못 줘. 미션을 깨면 열려요."},
 en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a mission.",try:"Tap a mission to try it",start:"Get started",
  early:"Early bird",tap:"Tap ×N",type:"Copy out",
- dEarly:"Opens only at set hours",dEarlyDo:"Tap the box to make it morning",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type 'thanks'",dTypeWord:"thanks",opened:"Unlocked!",openedSub:"That's how they open it",
+ dEarly:"Opens only 5–9 AM",dEarlyDo:"Tap the box to wake the bird",dEarlyNo:"It's not morning, so it stays shut",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
  put:"Add your gift",putSub:"Tap the box to choose a gift image",how:"Lock",
  descEarly:"Opens only at set hours",descTap:"Opens after a set number of taps",descType:"Opens after typing a sentence by hand",
  local:"Recipient's local time",times:"{n}",est:"~{v}",sec:"{n}s",min:"{n} min",
@@ -224,14 +229,29 @@ let demo=null;
 function landing(){
   demo=null;
   V().innerHTML=`<section class="screen land fade"><h1>${t("h1")}</h1><p class="sub">${t("lede")}</p>
-    <div class="stage" id="ls"></div><div class="cue" id="cue"></div><div id="dx"></div>
     <div class="tags">${MS.map(k=>`<button data-d="${k}">${t(k)}</button>`).join("")}</div>
-    <button class="btn" id="go">${t("start")}</button></section>`;
+    <div class="stage" id="ls"></div><div class="cue" id="cue"></div><div id="dx"></div>
+    <button class="btn" id="go" style="margin-top:14px">${t("start")}</button></section>`;
   $$("[data-d]").forEach(b=>b.onclick=()=>runDemo(demo===b.dataset.d?null:b.dataset.d));
   $("#go").onclick=()=>go("/new");
   runDemo(null);
 }
-function cue(a,b=""){$("#cue").innerHTML=`${esc(a)}${b?`<small>${esc(b)}</small>`:""}`}
+function cue(a,b=""){$("#cue").innerHTML=`<b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:""}`}
+function giftCard(){
+  let x=14,bars="";const w=[2,1,3,1,1,2,1,3,2,1,1,2,3,1,2,1,1,3,1,2,2,1,3,1,1,2,1,2,3,1,1,2,1,3,1,2,1,1,2,3,1,2];
+  for(let i=0;i<w.length&&x<106;i++){if(i%2===0)bars+=`<rect x="${x}" y="128" width="${w[i]}" height="22" fill="#111"/>`;x+=w[i]+.6}
+  return `<svg viewBox="0 0 120 170" aria-hidden="true"><rect width="120" height="170" rx="10" fill="#fff"/>
+  <rect x="0" y="0" width="120" height="86" rx="10" fill="#FFC700"/><rect x="0" y="76" width="120" height="10" fill="#FFC700"/>
+  <path d="M46 70 h28 l4 -36 h-36z" fill="#fff" opacity=".0"/>
+  <path d="M43 36 h34 l-4 38 a4 4 0 0 1 -4 3.6 h-18 a4 4 0 0 1 -4 -3.6z" fill="#111"/>
+  <rect x="44.5" y="48" width="31" height="13" fill="#E5322B"/>
+  <rect x="40" y="30" width="40" height="7" rx="3" fill="#E5322B"/><rect x="47" y="25" width="26" height="6" rx="3" fill="#C4231B"/>
+  <path d="M54 18 q-3 -4 0 -8 M60 18 q-3 -4 0 -8 M66 18 q-3 -4 0 -8" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".5"/>
+  <text x="60" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#111" font-family="Pretendard Variable,sans-serif">${esc(t("coffee"))}</text>
+  <text x="60" y="118" text-anchor="middle" font-size="7" font-weight="600" fill="#8C8C8C" font-family="Pretendard Variable,sans-serif">GIFT LOCKER · 2026.12.31</text>
+  ${bars}<text x="60" y="160" text-anchor="middle" font-size="6.5" letter-spacing="1" fill="#111" font-family="ui-monospace,monospace">8801 2026 1130</text></svg>`;
+}
+function popCard(st,tw){const c=document.createElement("div");c.className="gcard"+(tw?" tw":"");c.innerHTML=giftCard();st.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add("show")))}
 function runDemo(k){
   demo=k;clearInterval(timer);
   $$("[data-d]").forEach(b=>b.classList.toggle("on",b.dataset.d===k));
@@ -239,18 +259,28 @@ function runDemo(k){
   const done=()=>cue(t("opened"),t("openedSub"));
   if(!k){st.innerHTML=scene("tap",{n:"?",cls:"sealed"});cue(t("try"));return}
   if(k==="early"){
-    st.innerHTML=scene("early",{cls:"sealed sleep"});cue(t("dEarly"),t("dEarlyDo"));st.style.cursor="pointer";
-    let busy=false;st.onclick=async()=>{if(busy)return;busy=true;const s=st.querySelector("svg");s.classList.remove("sleep");await sleep(500);s.classList.add("fly");await sleep(2400);s.classList.add("open");done()};
+    const A=300,B=540,now=new Date(),m=now.getHours()*60+now.getMinutes(),awake=m>=A&&m<B;
+    st.innerHTML=scene("early",{cls:"sealed"+(awake?"":" sleep")});st.style.cursor="pointer";
+    const left=(A-m+1440)%1440;
+    cue(t("dEarly"),awake?t("dEarlyDo"):t("dEarlyLeft",{h:Math.floor(left/60),m:left%60}));
+    let busy=false;st.onclick=async()=>{if(busy)return;
+      if(!awake){cue(t("dEarlyNo"),t("dEarlyLeft",{h:Math.floor(left/60),m:left%60}));return}
+      busy=true;const s=st.querySelector("svg");s.classList.add("fly");await sleep(2400);s.classList.add("open");popCard(st);done()};
   }else if(k==="tap"){
     let left=5;st.innerHTML=scene("tap",{n:left,cls:"sealed"});cue(t("dTap"),t("dTapNote"));st.style.cursor="pointer";st.style.touchAction="manipulation";
     st.onpointerdown=async e=>{e.preventDefault();if(left<=0)return;left--;st.querySelector("#lockN").textContent=left;const s=st.querySelector("svg");s.classList.add("press");setTimeout(()=>s.classList.remove("press"),90);
-      if(!left){s.classList.add("unlocked");await sleep(300);s.classList.add("open");done()}};
+      if(!left){s.classList.add("unlocked");await sleep(300);s.classList.add("open");popCard(st);done()}};
   }else{
-    const w=t("dTypeWord");st.innerHTML=typeArt();cue(t("dType"));
-    $("#dx").innerHTML=`<input class="demoIn" id="di" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(w)}">`;
-    const inp=$("#di");inp.addEventListener("paste",e=>{e.preventDefault();toast(t("noPaste"))});
-    inp.oninput=()=>{const v=inp.value.trim();setPaper(st,inp.value,Math.min(1,v.length/w.length)*.4);
-      if(v===w){inp.disabled=true;const p=st.querySelector("#paper");p.innerHTML=`<div class="gc"></div>${esc(w)}`;p.style.height="46%";done()}};
+    const w=t("dTypeWord");st.innerHTML=typeArt();cue(w,t("dType"));
+    $("#dx").innerHTML=`<input class="demoIn" id="di" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+    const inp=$("#di");let comp=false;
+    const nope=e=>{e.preventDefault();toast(t("noPaste"))};
+    inp.addEventListener("paste",nope);inp.addEventListener("drop",nope);
+    inp.addEventListener("beforeinput",e=>{if(/insertFromPaste|insertFromDrop/.test(e.inputType))nope(e)});
+    inp.addEventListener("compositionstart",()=>comp=true);
+    const chk=()=>{const v=norm(inp.value);let ok=0;while(ok<v.length&&v[ok]===w[ok])ok++;setPaper(st,inp.value,Math.min(1,ok/w.length)*.45);
+      if(!comp&&v===w){inp.disabled=true;st.querySelector("#paper").style.height="10%";popCard(st,true);done()}};
+    inp.addEventListener("compositionend",()=>{comp=false;chk()});inp.addEventListener("input",chk);
   }
 }
 
