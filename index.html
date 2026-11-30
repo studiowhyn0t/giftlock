@@ -225,7 +225,7 @@ function scene(type,{n=0,img=null,cls=""}={}){
   return box({img,cls});
 }
 function setPaper(el,txt,ratio){const p=el.querySelector("#paper");if(!p)return;p.textContent=txt;p.style.height=(6+ratio*42)+"%"}
-const MS=["early","tap","type"];
+const MS=["tap","type","early"];
 let timer=null;
 
 /* ---------- landing ---------- */
