@@ -1,7 +1,7 @@
 import { list, del } from "@vercel/blob";
 import { TTL_MS } from "./_lib.js";
 
-// Daily cron (vercel.json): deletes gifts and images older than 30 days.
+// Daily cron (vercel.json): deletes gifts and images older than 7 days.
 export default async function handler(req, res) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "auth" });

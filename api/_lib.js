@@ -5,7 +5,7 @@ const ALPHA = "abcdefghijkmnpqrstuvwxyz23456789";
 export const rand = (n) => Array.from(randomBytes(n), (b) => ALPHA[b % 32]).join("");
 export const ID_RE = /^[a-z0-9]{6,20}$/;
 export const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
-export const TTL_DAYS = 30;
+export const TTL_DAYS = 7;
 export const TTL_MS = TTL_DAYS * 864e5;
 
 export function send(res, code, obj) {

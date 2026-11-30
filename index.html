@@ -169,7 +169,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"미션을 깨야 열
  tChars:"{n}자",defText:"나는 이 선물을 받을 자격이 충분히 있는 사람입니다",addNote:"+ 한마디 남기기",rmNote:"한마디 빼기",from:"보내는 사람",msg:"한마디",
  lock:"잠그고 링크 만들기",locking:"잠그는 중…",preview:"미리보기",locked:"잠겼어요.",send:"카톡·메시지로 보내기",copy:"복사",copied:"복사했어요",again:"처음으로",
  needText:"따라 칠 문장을 적어 주세요",needTime:"시작과 끝 시간이 같아요",tooBig:"이미지가 너무 커요",fail:"잠시 뒤에 다시 해 주세요",
- make:"나도 보내기",makeMine:"나도 미션 선물 보내기",giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",gone:"기간이 지나 사라진 선물이에요",ttl:"링크는 30일 동안 열려요",net:"연결이 불안정해요",
+ make:"나도 보내기",makeMine:"나도 미션 선물 보내기",giftFrom:"{f}의 선물",gift:"선물이 도착했어요",loading:"불러오는 중",notFound:"선물을 찾을 수 없어요",gone:"기간이 지나 사라진 선물이에요",ttl:"링크는 7일 동안 열려요",badLink:"링크가 잘렸어요",net:"연결이 불안정해요",
  eLine:"{a} – {b} 사이에만 열려요",wake:"열쇠 가져와",sleepIn:"{h}시간 {m}분 뒤에 깨요",
  tLine:"자물쇠를 {n}번 두드리세요",tapBtn:"톡",
  yLine:"그대로 따라 치세요. 붙여넣기 금지.",yPh:"여기에 입력",noPaste:"붙여넣기 금지",
@@ -184,7 +184,7 @@ en:{brand:"Not so fast",h1:"Not so fast.",lede:"Send a gift card that only opens
  tChars:"{n} chars",defText:"I solemnly swear I deserve this gift",addNote:"+ Add a note",rmNote:"Remove note",from:"From",msg:"Message",
  lock:"Lock & get link",locking:"Locking…",preview:"Preview",locked:"Locked.",send:"Send link",copy:"Copy",copied:"Copied",again:"Start over",
  needText:"Write the sentence",needTime:"Start and end can't match",tooBig:"Image is too large",fail:"Something went wrong. Try again.",
- make:"Send one",makeMine:"Send a gift mission too",giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",gone:"This gift has expired",ttl:"The link works for 30 days",net:"Connection problem",
+ make:"Send one",makeMine:"Send a gift mission too",giftFrom:"A gift from {f}",gift:"You've got a gift",loading:"Loading",notFound:"Gift not found",gone:"This gift has expired",ttl:"The link works for 7 days",badLink:"This link is incomplete",net:"Connection problem",
  eLine:"Opens only between {a} and {b}",wake:"Bring the key",sleepIn:"Wakes in {h}h {m}m",
  tLine:"Tap the lock {n} times",tapBtn:"Tap",
  yLine:"Type it exactly. No pasting.",yPh:"Type here",noPaste:"No pasting",
@@ -309,6 +309,19 @@ function runDemo(k){
   }
 }
 
+/* ---------- end-to-end encryption: the key lives only in the link's #fragment ---------- */
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const urlB64=s=>s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),fromUrlB64=s=>b64d(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4));
+async function newKey(){const k=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);return {k,s:urlB64(b64e(new Uint8Array(await crypto.subtle.exportKey("raw",k))))}}
+const importKey=s=>crypto.subtle.importKey("raw",fromUrlB64(s),"AES-GCM",false,["decrypt"]);
+async function encBytes(k,u){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,u)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+const decBytes=async(k,u)=>new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},k,u.slice(12)));
+const encStr=async(k,s)=>s?b64e(await encBytes(k,new TextEncoder().encode(s))):"";
+const decStr=async(k,s)=>s?new TextDecoder().decode(await decBytes(k,b64d(s))):"";
+const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+let GK=null;
+
 /* ---------- compose (progressive) ---------- */
 const S={img:null,type:null,start:240,end:360,n:1000,text:"",textTouched:false,note:false,from:"",msg:"",id:null};
 let preview=null;
@@ -362,12 +375,15 @@ function payload(){const g={type:S.type,from:S.from.trim().slice(0,20),msg:S.msg
 async function lockIt(){
   const e=check();if(e){$("#err").textContent=t(e);if(e==="needImg")$("#file").click();return}
   const b=$("#lk");b.disabled=true;b.textContent=t("locking");
-  try{const {id}=await api("/api/create",{...payload(),img:S.img});S.id=id;
+  try{const p=payload(),{k,s:ks}=await newKey();
+    const body={enc:1,type:p.type,start:p.start,end:p.end,n:p.n,from:await encStr(k,p.from),msg:await encStr(k,p.msg),imgEnc:b64e(await encBytes(k,b64d(S.img.split(",")[1])))};
+    if(p.type==="type"){body.text=await encStr(k,p.text);body.textHash=await sha256(p.text)}
+    const {id}=await api("/api/create",body);S.id=id;S.key=ks;
     const svg=$("#cs svg");if(svg){svg.classList.remove("ajar");svg.classList.add("sealed")}await sleep(650);resultView();scrollTo({top:0,behavior:"smooth"})}
   catch(err){$("#err").textContent=t(err.status===413?"tooBig":"fail");b.disabled=false;b.textContent=t("lock")}
 }
 function resultView(){
-  const url=location.origin+"/g/"+S.id,info=S.type==="tap"?` · ${t("times",{n:S.n.toLocaleString()})}`:S.type==="early"?` · ${hm(S.start)}–${hm(S.end)}`:"";
+  const url=location.origin+"/g/"+S.id+(S.key?"#"+S.key:""),info=S.type==="tap"?` · ${t("times",{n:S.n.toLocaleString()})}`:S.type==="early"?` · ${hm(S.start)}–${hm(S.end)}`:"";
   V().innerHTML=`<section class="screen fade"><div class="sw" style="margin-top:12px"><div class="stage">${art(S.type)}</div></div>
     <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p><p class="cap">${t("ttl")}</p>${ADS.client&&ADS.slot?`<div class="adw"><ins class="adsbygoogle" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}"></ins></div>`:""}
     <div style="margin-top:auto;padding-top:18px"><button class="btn" id="sh">${t("send")}</button>
@@ -386,7 +402,11 @@ async function openGift(id){
   clearInterval(timer);GID=id;won=false;G=null;
   V().innerHTML=`<section class="screen"><div class="from" id="rFrom"></div><h1 id="rTitle" style="margin-top:6px">${t("loading")}</h1><div class="sw" id="rSw"><div class="stage" id="rStage"></div></div><div id="rPanel"></div></section>`;
   if(id==="preview"){if(!preview){go("/");return}G=preview;store.set("t0-preview","");startRecv();return}
-  try{G=await api("/api/gift?id="+id);startRecv()}catch(e){$("#rTitle").textContent=t(e.status===404?"notFound":e.status===410?"gone":"net")}
+  try{G=await api("/api/gift?id="+id)}catch(e){$("#rTitle").textContent=t(e.status===404?"notFound":e.status===410?"gone":"net");return}
+  GK=null;
+  if(G.enc){try{GK=await importKey(location.hash.slice(1));G.from=await decStr(GK,G.from);G.msg=await decStr(GK,G.msg);if(G.text)G.text=await decStr(GK,G.text)}
+    catch(e){$("#rTitle").textContent=t("badLink");return}}
+  startRecv()
 }
 function startRecv(){
   clearInterval(timer);
@@ -407,7 +427,9 @@ async function saveGift(img){
 function bindSkip(){const s=$("#skip");if(s)s.onclick=()=>win(G.img)}
 async function attempt(proof){
   if(GID==="preview"){win(G.img);return{ok:true}}
-  try{const r=await api("/api/open",{id:GID,tz:tz(),...proof});if(r.ok)win(r.img);else if(r.code)toast(t(r.code));return r}
+  try{const r=await api("/api/open",{id:GID,tz:tz(),...proof});
+    if(r.ok){let img=r.img;if(G.enc){const ct=new Uint8Array(await (await fetch(img)).arrayBuffer());img=URL.createObjectURL(new Blob([await decBytes(GK,ct)],{type:"image/jpeg"}))}win(img)}
+    else if(r.code)toast(t(r.code));return r}
   catch(e){toast(t("net"));return{ok:false}}
 }
 async function win(img){
@@ -507,7 +529,7 @@ const loadImg=(src,cors)=>new Promise((res,rej)=>{const i=new Image();if(cors)i.
 let giftBmp=null;
 async function giftImage(){
   if(giftBmp)return giftBmp;const src=G.imgUrl||G.img;if(!src)return null;
-  try{giftBmp=await loadImg(src,!src.startsWith("data:"))}catch(e){try{const b=await (await fetch(src)).blob();giftBmp=await loadImg(URL.createObjectURL(b))}catch(e2){giftBmp=null}}
+  try{giftBmp=await loadImg(src,!/^(data|blob):/.test(src))}catch(e){try{const b=await (await fetch(src)).blob();giftBmp=await loadImg(URL.createObjectURL(b))}catch(e2){giftBmp=null}}
   return giftBmp}
 async function drawCard(th){
   const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),T=TH[th],d=cardData();
@@ -586,7 +608,7 @@ function applyLang(){
   $("#lgb").textContent=lang==="ko"?"EN":"KR";
 }
 $("#lgb").onclick=(()=>{lang=lang==="ko"?"en":"ko";store.set("lang",lang);applyLang();if(G){if(!won)startRecv()}else route()});
-const fresh=()=>Object.assign(S,{img:null,type:null,id:null,note:false,from:"",msg:"",textTouched:false});
+const fresh=()=>Object.assign(S,{img:null,type:null,id:null,key:null,note:false,from:"",msg:"",textTouched:false});
 $("#brand").onclick=()=>go("/");$("#mk").onclick=()=>{fresh();go("/new")};
 addEventListener("popstate",route);
 applyLang();route();

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getMeta, expired, send, body, norm, localMinutes, inWindow } from "./_lib.js";
 
 // Checks the mission on the server and only then hands out the image URL.
@@ -20,6 +21,7 @@ export default async function handler(req, res) {
     case "tap":
       return Number(b.count) >= g.n ? pass() : nope("count");
     case "type":
+      if (g.enc) return createHash("sha256").update(norm(b.text)).digest("hex") === g.textHash ? pass() : nope("text");
       return norm(b.text) === g.text ? pass() : nope("text");
     default:
       return send(res, 400, { error: "type" });
