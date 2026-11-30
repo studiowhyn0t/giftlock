@@ -11,6 +11,10 @@
     {
       "source": "/options",
       "destination": "/options.html"
+    },
+    {
+      "source": "/landing",
+      "destination": "/landing.html"
     }
   ]
 }
