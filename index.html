@@ -536,7 +536,7 @@ async function drawCard(th){
     const im=await giftImage();
     x.save();x.translate(W/2,fy+maxH/2);x.rotate(-.035);x.translate(-W/2,-(fy+maxH/2));
     let fh=maxH;
-    if(im){const sc=fw/im.width;fh=Math.min(maxH,im.height*sc*.56)}
+    if(im){const sc=fw/im.width;fh=Math.min(maxH,im.height*sc*.5)}
     const zig=(y)=>{x.lineTo(fx+fw,y);for(let i=fw;i>=0;i-=40)x.lineTo(fx+i,y+(i/40%2?18:0));x.lineTo(fx,y)};
     x.beginPath();x.moveTo(fx+24,fy);x.arcTo(fx+fw,fy,fx+fw,fy+fh,24);zig(fy+fh);x.arcTo(fx,fy,fx+fw,fy,24);x.closePath();
     x.fillStyle="#fff";x.fill();x.clip();
