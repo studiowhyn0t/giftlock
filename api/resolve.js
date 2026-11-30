@@ -26,6 +26,13 @@ export default async function handler(req, res) {
   if (!ALLOWED.test(u.hostname)) return send(res, 422, { error: "unsupported" });
   try {
     const page = await grab(u.href);
+    if (req.query.debug === "gl7") {
+      const nvId = page.url.match(/place\/(\d{5,})/), out = { final: page.url, len: page.text.length, head: page.text.slice(0, 300) };
+      if (nvId) { const p = await grab(`https://m.place.naver.com/place/${nvId[1]}/home`); out.m = { url: p.url, len: p.text.length, xy: (p.text.match(/"[xy]"\s*:\s*"?[\d.]+/g) || []).slice(0, 6), coord: findCoords(p.text) }; }
+      const kk = page.url.match(/kakao\.com\/(?:m\/)?(\d{5,})/);
+      if (kk) { const p = await grab(`https://place.map.kakao.com/m/${kk[1]}`); out.k = { url: p.url, len: p.text.length, head: p.text.slice(0, 300), coord: findCoords(p.text) }; }
+      return send(res, 200, out);
+    }
     let hit = findCoords(page.url) || findCoords(page.text);
     // Naver place pages keep coordinates on the mobile place page.
     const nv = !hit && /naver/.test(page.url) && page.url.match(/place\/(\d{5,})/);
