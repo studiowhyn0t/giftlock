@@ -128,7 +128,8 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 #shackle{transition:transform .3s}.unlocked #shackle{transform:translateY(-8px)}
 .open #lock{transform:translate(160px,330px) rotate(30deg);opacity:0}
 .press{transform:scale(.975);transition:transform .08s}
-.paper{position:absolute;left:32%;width:36%;bottom:54%;height:6%;background:#fff;color:#111;border-radius:3px 3px 0 0;padding:7px 8px;font-size:clamp(9px,2.6vw,12px);line-height:1.35;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:height .3s;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 -8px 20px rgba(0,0,0,.06);word-break:break-all}
+.paper{position:absolute;left:32%;width:36%;bottom:54%;min-height:6%;max-height:40%;background:#fff;color:#111;border-radius:3px 3px 0 0;padding:7px 8px;font-size:clamp(9px,2.6vw,12px);line-height:1.35;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 -8px 20px rgba(0,0,0,.06);word-break:break-all}
+.paper.roll{padding-top:24px}.paper.roll::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(to bottom,#8f8f8f 0,#cfcfcf 30%,#f2f2f2 65%,#fff 100%);border-radius:0 0 50% 50%/0 0 90% 90%;box-shadow:0 4px 6px -2px rgba(0,0,0,.22);z-index:1}.paper.roll::after{content:"";position:absolute;left:0;right:0;top:20px;height:22px;background:linear-gradient(#fff,rgba(255,255,255,0))}
 .paper img{width:100%;border-radius:2px;margin-bottom:6px}
 .paper .gc{height:44px;border-radius:4px;margin-bottom:6px;background:linear-gradient(135deg,#E5322B 0 62%,#FFC700 62% 72%,#E5322B 72%)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -242,7 +243,7 @@ function scene(type,{n=0,img=null,cls=""}={}){
   if(type==="type")return typeArt();
   return box({img,cls});
 }
-function setPaper(el,txt,ratio){const p=el.querySelector("#paper");if(!p)return;p.textContent=txt;p.style.height=(6+ratio*42)+"%"}
+function setPaper(el,txt){const p=el.querySelector("#paper");if(!p)return;p.textContent=txt;p.classList.remove("roll");p.style.maxHeight="none";const h=p.offsetHeight;p.style.maxHeight="";p.classList.toggle("roll",h>p.offsetHeight+1)}
 const MS=["tap","type","early"];
 let timer=null;
 
@@ -303,7 +304,7 @@ function runDemo(k){
     inp.addEventListener("beforeinput",e=>{if(/insertFromPaste|insertFromDrop/.test(e.inputType))nope(e)});
     inp.addEventListener("compositionstart",()=>comp=true);
     const chk=()=>{const v=norm(inp.value);let ok=0;while(ok<v.length&&v[ok]===w[ok])ok++;setPaper(st,inp.value,Math.min(1,ok/w.length)*.45);
-      if(!comp&&v===w){inp.disabled=true;st.querySelector("#paper").style.height="10%";popCard(st,true);done()}};
+      if(!comp&&v===w){inp.disabled=true;popCard(st,true);done()}};
     inp.addEventListener("compositionend",()=>{comp=false;chk()});inp.addEventListener("input",chk);
   }
 }
@@ -438,8 +439,8 @@ function rEarly(){
 function rTap(){
   const key="tap-"+GID,total=G.n||1000;let left=GID==="preview"?total:Math.max(0,Math.min(total,parseInt(store.get(key)??total)));
   const st=$("#rStage");
-  P().innerHTML=`<p class="line">${t("tLine",{n:total.toLocaleString()})}</p><button class="btn" id="tb">${t("tapBtn")}</button>${skip()}`;bindSkip();
-  const show=()=>{const n=$("#lockN");if(n)n.textContent=left};show();let sv,busy=false;
+  P().innerHTML=`<p class="line">${t("tLine",{n:total.toLocaleString()})}</p><button class="btn" id="tb">${t("tapBtn")}</button><p class="cap" id="tc" style="font-variant-numeric:tabular-nums"></p>${skip()}`;bindSkip();
+  const show=()=>{const n=$("#lockN");if(n)n.textContent=left;$("#tc").textContent=`${(total-left).toLocaleString()} / ${total.toLocaleString()}`};show();let sv,busy=false;
   const done=async()=>{if(busy||won)return;busy=true;await attempt({count:total-left});busy=false};
   const hit=e=>{if(left<=0||won)return;markStart();if(e)e.preventDefault();left--;show();clearTimeout(sv);sv=setTimeout(()=>store.set(key,left),300);if(left===0){store.set(key,0);done()}};
   st.style.touchAction="manipulation";st.style.userSelect="none";st.style.cursor="pointer";st.onpointerdown=hit;$("#tb").onclick=()=>hit();
@@ -456,7 +457,7 @@ function rType(){
     ${C.length>1?`<div class="prog"><i id="pg"></i></div><p class="cap" id="tp" style="margin-top:6px"></p>`:""}${skip()}`;bindSkip();
   const ta=$("#ty");let prev="",comp=false,sent=false;
   const typed=()=>C.slice(0,i).join(" ");
-  const finish=async()=>{if(sent)return;sent=true;ta.disabled=true;setPaper(st,target.slice(-40),1);const r=await attempt({text:target});if(!r.ok){sent=false;ta.disabled=false}};
+  const finish=async()=>{if(sent)return;sent=true;ta.disabled=true;setPaper(st,target);const r=await attempt({text:target});if(!r.ok){sent=false;ta.disabled=false}};
   const setVal=v=>{ta.value=v;prev=v};
   const draw=()=>{
     const cur=C[i],raw=ta.value.replace(/\s+/g," ").replace(/^ /,""),c=comp?raw.slice(0,-1):raw;
@@ -468,7 +469,7 @@ function rType(){
     let ok=0;while(ok<c.length&&c[ok]===cur[ok])ok++;const at=Math.max(ok,c.length);
     $("#tg").innerHTML=`<span><span class="done">${esc(cur.slice(0,ok))}</span>${c.length>ok?`<span class="bad">${esc(cur.slice(ok,c.length)||" ")}</span>`:""}<span class="cur">${esc(cur.slice(at,at+1))}</span>${esc(cur.slice(at+1))}</span>`;
     if($("#pg")){$("#pg").style.width=(100*(base+ok)/target.length)+"%";$("#tp").textContent=`${i+1} / ${C.length}`}
-    setPaper(st,(typed()+" "+c).trim().slice(-40),Math.min(1,(base+ok)/target.length))};
+    setPaper(st,(typed()+" "+c).trim())};
   const nope=e=>{e.preventDefault();toast(t("noPaste"))};
   ta.addEventListener("paste",nope);ta.addEventListener("drop",nope);
   ta.addEventListener("beforeinput",e=>{if(/insertFromPaste|insertFromDrop|insertFromYank|insertReplacementText/.test(e.inputType))nope(e)});
