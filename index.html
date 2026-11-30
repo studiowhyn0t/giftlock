@@ -134,7 +134,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T={
 ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미션 뒤에 잠가 보내요.",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
  early:"얼리버드",tap:"n번 탭",type:"깜지",
- dEarly:"아침 5시–9시에만 열려요",dEarlyDo:"상자를 눌러 깨워 보세요",dEarlyNo:"아직 아침이 아니라 안 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
+ dEarly:"아침 6시 전에만 열려요",dEarlyDo:"시간은 보내는 사람이 바꿀 수 있어요",dEarlyNo:"아침 6시 전에만 열려요",dEarlyLeft:"새가 {h}시간 {m}분 뒤에 깨요",dTap:"자물쇠를 5번 두드려 보세요",dTapNote:"실제론 1,000번도 가능",dType:"그대로 쳐 보세요 · 붙여넣기 금지",dTypeWord:"선물 하나 받자고 이걸 치고 있는 나 자신 반성합니다",coffee:"아메리카노",opened:"열렸다!",openedSub:"받는 사람은 이렇게 열어요",
  put:"선물 미션 만들기",change:"변경",pickLock:"잠금 방식을 골라요",putSub:"상자를 눌러 기프티콘을 넣어요",how:"잠금 방식",
  descEarly:"정한 시간에만 열려요",descTap:"자물쇠를 정한 횟수만큼 두드려야 열려요",descType:"정한 문장을 손으로 쳐야 열려요",
  local:"받는 사람 현지 시간",times:"{n}번",est:"약 {v}",sec:"{n}초",min:"{n}분",
@@ -149,7 +149,7 @@ ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미�
  asleep:"아직 시간이 아니에요",count:"아직 덜 두드렸어요",text:"문장이 달라요",shareText:"그냥은 못 줘. 미션을 깨면 열려요."},
 en:{brand:"Not so fast",h1:"Not so fast.",lede:"Lock a gift card behind a mission.",try:"Tap a mission to try it",start:"Get started",
  early:"Early bird",tap:"Tap ×N",type:"Copy out",
- dEarly:"Opens only 5–9 AM",dEarlyDo:"Tap the box to wake the bird",dEarlyNo:"It's not morning, so it stays shut",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
+ dEarly:"Opens only before 6 AM",dEarlyDo:"The sender can change the time",dEarlyNo:"Opens only before 6 AM",dEarlyLeft:"The bird wakes in {h}h {m}m",dTap:"Tap the lock 5 times",dTapNote:"Real ones can take 1,000",dType:"Type it exactly · no pasting",dTypeWord:"I am typing all of this just for one free coffee",coffee:"Americano",opened:"Unlocked!",openedSub:"That's how they open it",
  put:"Make a gift mission",change:"Change",pickLock:"Pick a lock",putSub:"Tap the box to add your gift card",how:"Lock",
  descEarly:"Opens only at set hours",descTap:"Opens after a set number of taps",descType:"Opens after typing a sentence by hand",
  local:"Recipient's local time",times:"{n}",est:"~{v}",sec:"{n}s",min:"{n} min",
@@ -254,10 +254,10 @@ function runDemo(k){
   const done=()=>cue(t("opened"),t("openedSub"));
   if(!k){st.innerHTML=scene("tap",{n:"?",cls:"sealed"});cue(t("try"));return}
   if(k==="early"){
-    const A=300,B=540,now=new Date(),m=now.getHours()*60+now.getMinutes(),awake=m>=A&&m<B;
+    const A=240,B=360,now=new Date(),m=now.getHours()*60+now.getMinutes(),awake=m>=A&&m<B;
     st.innerHTML=scene("early",{cls:"sealed"+(awake?"":" sleep")});st.style.cursor="pointer";
     const left=(A-m+1440)%1440;
-    cue(t("dEarly"),awake?t("dEarlyDo"):t("dEarlyLeft",{h:Math.floor(left/60),m:left%60}));
+    cue(t("dEarly"),t("dEarlyDo"));
     let busy=false;st.onclick=async()=>{if(busy)return;
       if(!awake){cue(t("dEarlyNo"),t("dEarlyLeft",{h:Math.floor(left/60),m:left%60}));return}
       busy=true;const s=st.querySelector("svg");s.classList.add("fly");await sleep(2400);s.classList.add("open");popCard(st);done()};
@@ -280,7 +280,7 @@ function runDemo(k){
 }
 
 /* ---------- compose (progressive) ---------- */
-const S={img:null,type:null,start:300,end:540,n:1000,text:"",textTouched:false,note:false,from:"",msg:"",id:null};
+const S={img:null,type:null,start:240,end:360,n:1000,text:"",textTouched:false,note:false,from:"",msg:"",id:null};
 let preview=null;
 function art(type){return type==="type"?typeArt():scene(type||"none",{n:S.n,cls:"sealed"})}
 function drawStage(){const st=$("#cs");if(!st)return;st.innerHTML=art(S.type)+(S.img?"":'<div class="plus">+</div>');if(S.type==="type")setPaper(st,S.text.slice(0,26),.32)}
