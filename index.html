@@ -517,25 +517,22 @@ async function drawCard(th){
   const fit=(txt,w,max,wt=800)=>{let px=max;x.font=F(wt,px);while(x.measureText(txt).width>w&&px>40){px-=4;x.font=F(wt,px)}return px};
   const chipsAt=(x0,y,align)=>{if(!d.chips.length)return;x.font=F(650,40);const ws=d.chips.map(s=>x.measureText(s).width+64),tot=ws.reduce((a,b)=>a+b,0)+(ws.length-1)*18;let cx=align==="center"?(W-tot)/2:x0;
     d.chips.forEach((s,i)=>{x.fillStyle=T.chip;x.beginPath();x.roundRect(cx,y,ws[i],84,42);x.fill();x.fillStyle=T.chipFg;x.textAlign="left";x.fillText(s,cx+32,y+56);cx+=ws[i]+18})};
-  const foot=align=>{x.font=F(600,34);x.fillStyle=T.sub;x.textAlign=align;x.fillText(`${t("cMore")} · ${d.host}`,align==="center"?W/2:96,H-120)};
+  const foot=align=>{x.font=F(600,34);x.fillStyle=T.sub;x.textAlign=align;x.fillText(`${t("brand")} · ${d.host}`,align==="center"?W/2:96,H-120)};
   const brand=(align,y)=>{x.font=F(800,44);x.fillStyle=th==="black"?"#fff":"#111";x.textAlign=align;x.fillText(t("h1"),align==="center"?W/2:96,y)};
   if(th==="red"){
-    brand("left",190);
-    const px=fit(d.big,W-192,420);x.font=F(800,px);x.fillStyle=T.big;x.textAlign="left";x.fillText(d.big,84,1080);
+        const px=fit(d.big,W-192,420);x.font=F(800,px);x.fillStyle=T.big;x.textAlign="left";x.fillText(d.big,84,1080);
     x.font=F(800,104);x.fillStyle=T.fg;d.lines.forEach((l,i)=>x.fillText(l,96,1230+i*126));
     chipsAt(96,1460,"left");foot("left");
   }else if(th==="white"){
-    brand("center",190);
-    const art=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sceneSVG())).catch(()=>null);
-    if(art)x.drawImage(art,W/2-430,250,860,860);
+        const art=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sceneSVG())).catch(()=>null);
+    if(art)x.drawImage(art,W/2-430,200,860,860);
     x.textAlign="center";const p1=Math.min(fit(d.ill[0],W-160,96),fit(d.ill[1],W-160,96));
     x.font=F(800,p1);x.fillStyle=T.fg;x.fillText(d.ill[0],W/2,1260);x.fillStyle=T.big;x.fillText(d.ill[1],W/2,1260+p1*1.25);
     chipsAt(0,1260+p1*1.25+90,"center");foot("center");
   }else{
-    brand("left",190);
-    const p1=Math.min(fit(d.img[0],W-192,104),fit(d.img[1],W-192,104));
-    x.font=F(800,p1);x.textAlign="left";x.fillStyle=T.fg;x.fillText(d.img[0],96,330);x.fillStyle=T.big;x.fillText(d.img[1],96,330+p1*1.22);
-    const fx=150,fy=330+p1*1.22+90,fw=W-300,maxH=H-fy-330;
+        const p1=Math.min(fit(d.img[0],W-192,104),fit(d.img[1],W-192,104));
+    x.font=F(800,p1);x.textAlign="left";x.fillStyle=T.fg;x.fillText(d.img[0],96,250);x.fillStyle=T.big;x.fillText(d.img[1],96,250+p1*1.22);
+    const fx=150,fy=250+p1*1.22+100,fw=W-300,maxH=H-fy-330;
     const im=await giftImage();
     x.save();x.translate(W/2,fy+maxH/2);x.rotate(-.035);x.translate(-W/2,-(fy+maxH/2));
     let fh=maxH;
