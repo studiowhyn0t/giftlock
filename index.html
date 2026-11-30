@@ -82,6 +82,7 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 .addg img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 .tyIn{text-align:left;margin-top:8px}.prog{height:3px;border-radius:2px;background:var(--soft);margin:10px auto 0;width:120px;overflow:hidden}.prog i{display:block;height:100%;background:var(--fg);transition:width .3s}
 #tx{height:96px;overflow-y:auto}
+.adw{margin:14px 0 0;min-height:0}.adw ins{display:block;width:100%;height:100px}.adw:has(ins[data-ad-status="unfilled"]){display:none}
 .cset{padding-top:6px;padding-bottom:14px}
 .cset textarea{word-break:keep-all}
 .err{color:var(--red);font-size:13px;margin:0}.err:empty{display:none}
@@ -139,6 +140,9 @@ textarea{height:auto;padding:10px 14px;resize:none;line-height:1.5;min-height:68
 <div id="toast" role="status"></div>
 <script>
 {
+// AdSense: fill in client ("ca-pub-…") to load the script for site review; add slot to show the ad box on the result screen.
+const ADS={client:"",slot:""};
+if(ADS.client){const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS.client;document.head.appendChild(sc)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T={
 ko:{brand:"그냥은 못 줘",h1:"그냥은 못 줘.",lede:"기프티콘을 미션 뒤에 잠가 보내요.",try:"미션을 눌러 미리 열어보세요",start:"시작하기",
@@ -348,7 +352,7 @@ async function lockIt(){
 function resultView(){
   const url=location.origin+"/g/"+S.id,info=S.type==="tap"?` · ${t("times",{n:S.n.toLocaleString()})}`:S.type==="early"?` · ${hm(S.start)}–${hm(S.end)}`:"";
   V().innerHTML=`<section class="screen fade"><div class="sw" style="margin-top:12px"><div class="stage">${art(S.type)}</div></div>
-    <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p><p class="cap">${t("ttl")}</p>
+    <h1>${t("locked")}</h1><p class="sub">${t(S.type)}${info}</p><p class="cap">${t("ttl")}</p>${ADS.client&&ADS.slot?`<div class="adw"><ins class="adsbygoogle" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}"></ins></div>`:""}
     <div style="margin-top:auto;padding-top:18px"><button class="btn" id="sh">${t("send")}</button>
     <div class="link"><input id="ln" readonly value="${esc(url)}" aria-label="link"><button id="cp">${t("copy")}</button></div>
     <button class="txt mute" id="rs" style="margin-top:8px">${t("again")}</button></div></section>`;
@@ -356,6 +360,7 @@ function resultView(){
   $("#sh").onclick=async()=>{if(navigator.share){try{await navigator.share({title:t("brand"),text:t("shareText"),url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast(t("copied"))}catch(e){$("#ln").select()}}};
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast(t("copied"))}catch(e){$("#ln").select()}};
   $("#rs").onclick=()=>{fresh();go("/")};
+  if($(".adw"))try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
 }
 
 /* ---------- recipient ---------- */
